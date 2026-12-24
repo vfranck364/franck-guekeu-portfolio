@@ -250,3 +250,138 @@ html, body { max-width: 100%; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .route-loading-line { animation: none; transform: scaleX(.55); }
 }
+
+
+/* Cinematic motion layer — visual depth without scroll pinning. */
+.hero-grid {
+  animation: heroGridDrift 42s linear infinite;
+  will-change: background-position;
+}
+@keyframes heroGridDrift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 84px 84px, 84px 84px; }
+}
+.hero-orb-wrap,
+.hero-portrait-backdrop img,
+.hero-glow,
+.manifesto-orbit,
+.contact-grid-art {
+  will-change: transform;
+}
+.hero-portrait-backdrop img {
+  transform-origin: 65% 50%;
+  transition: filter .7s ease;
+}
+.hero-orb {
+  transform-style: preserve-3d;
+}
+.orb-core {
+  transform-style: preserve-3d;
+}
+.orb-point--one {
+  animation: orbPointPulse 3.8s ease-in-out infinite;
+}
+.orb-point--two {
+  animation: orbPointPulse 4.6s ease-in-out infinite reverse;
+}
+@keyframes orbPointPulse {
+  0%, 100% { scale: 1; opacity: .72; }
+  50% { scale: 1.65; opacity: 1; }
+}
+.manifesto-orbit::after {
+  animation: manifestoOrbitSpin 34s linear infinite;
+}
+@keyframes manifestoOrbitSpin {
+  to { rotate: 360deg; }
+}
+.manifesto-orbit i {
+  animation: manifestoNodePulse 2.8s ease-in-out infinite;
+}
+@keyframes manifestoNodePulse {
+  0%, 100% { box-shadow: 0 0 12px var(--accent); }
+  50% { box-shadow: 0 0 28px var(--accent); }
+}
+.focus-item {
+  transition: padding-left .35s ease, background .35s ease;
+}
+.focus-item:hover {
+  padding-left: 10px;
+  background: linear-gradient(90deg, var(--accent-soft), transparent 75%);
+}
+.project-card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform .55s cubic-bezier(.22,1,.36,1), filter .45s ease;
+}
+.project-card-visual {
+  transform-style: preserve-3d;
+  transition: transform .65s cubic-bezier(.22,1,.36,1), box-shadow .5s ease;
+}
+.project-card:hover .project-card-visual {
+  transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-5px);
+  box-shadow: 0 24px 70px rgba(0,0,0,.28), 0 0 34px var(--accent-soft);
+}
+.project-card:hover .project-card-title-row h3 {
+  transform: translateX(3px);
+  transition: transform .35s ease, color .35s ease;
+}
+.expertise-icon {
+  transition: transform .55s cubic-bezier(.22,1,.36,1), border-color .35s ease, box-shadow .35s ease;
+}
+.expertise-row:hover .expertise-icon {
+  transform: rotate(-12deg) scale(1.08);
+  border-color: var(--accent);
+  box-shadow: 0 0 24px var(--accent-soft);
+}
+.journey-dot {
+  animation: journeyBeacon 3s ease-in-out infinite;
+}
+@keyframes journeyBeacon {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(169,135,255,0), 0 0 14px var(--accent-soft); }
+  50% { box-shadow: 0 0 0 8px rgba(169,135,255,.07), 0 0 23px var(--accent-soft); }
+}
+.contact-grid-art span {
+  animation: contactGridBreath 7s ease-in-out infinite alternate;
+}
+.contact-grid-art span:nth-child(2) { animation-delay: -2.2s; }
+.contact-grid-art span:nth-child(3) { animation-delay: -4.4s; }
+@keyframes contactGridBreath {
+  from { opacity: .42; }
+  to { opacity: .95; }
+}
+
+@media (max-width: 760px) {
+  .cinematic-scene:not(.hero-stage) {
+    display: block;
+    min-height: 0;
+    overflow: visible;
+    padding-block: 84px;
+  }
+  .cinematic-scene:not(.hero-stage) > .container {
+    width: min(1240px, calc(100% - 40px));
+  }
+  .hero-grid { background-size: 58px 58px; }
+  .hero-orb-wrap { transform-origin: center; }
+  .hero-portrait-backdrop img { filter: saturate(.82) contrast(1.06); }
+  .project-card:hover .project-card-visual { transform: none; box-shadow: none; }
+}
+@media (max-width: 420px) {
+  .cinematic-scene:not(.hero-stage) { padding-block: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-grid,
+  .orb-point--one,
+  .orb-point--two,
+  .manifesto-orbit::after,
+  .manifesto-orbit i,
+  .journey-dot,
+  .contact-grid-art span {
+    animation: none !important;
+  }
+  .project-card,
+  .project-card-visual,
+  .expertise-icon,
+  .focus-item {
+    transition: none !important;
+  }
+}
