@@ -14,232 +14,320 @@ export function HomePage() {
   const { t, locale } = useSite();
   const root = useRef<HTMLElement>(null);
   useGsapScroll(root, (element) => {
-    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
-    const isPhone = window.matchMedia('(max-width: 639px)').matches;
-    const pointerCleanups: Array<() => void> = [];
+    const media = gsap.matchMedia();
+    const select = <T extends Element>(selector: string, scope: ParentNode = element) =>
+      Array.from(scope.querySelectorAll<T>(selector));
 
-    // HERO — an animated opening sequence with the portrait and orbital system.
-    const hero = element.querySelector<HTMLElement>('.hero-stage');
-    if (hero) {
-      const kicker = hero.querySelector<HTMLElement>('.hero-kicker');
-      const titleLines = hero.querySelectorAll<HTMLElement>('.hero-title > span');
-      const intro = hero.querySelector<HTMLElement>('.hero-bottom > p');
-      const actions = hero.querySelectorAll<HTMLElement>('.hero-actions .button');
-      const orb = hero.querySelector<HTMLElement>('.hero-orb-wrap');
-      const portrait = hero.querySelector<HTMLElement>('.hero-portrait-backdrop img');
-      const sideNote = hero.querySelector<HTMLElement>('.hero-side-note');
-      const scrollHint = hero.querySelector<HTMLElement>('.hero-scroll');
-      const rings = hero.querySelectorAll<HTMLElement>('.orb-ring');
+    const animateHeroEntrance = (mobile: boolean) => {
+      const hero = element.querySelector<HTMLElement>('.hero-stage');
+      if (!hero) return;
 
-      const opening = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      if (kicker) opening.fromTo(kicker,
-        { y: 24, filter: 'blur(3px)', letterSpacing: '.22em' },
-        { y: 0, filter: 'blur(0px)', letterSpacing: '.14em', duration: .82 }, 0);
-      if (titleLines.length) opening.fromTo(titleLines,
-        { y: isPhone ? 34 : 66, rotateX: 10, transformOrigin: '50% 100%' },
-        { y: 0, rotateX: 0, duration: 1.08, stagger: .12, ease: 'power4.out' }, .08);
-      if (intro) opening.fromTo(intro,
-        { y: 34, filter: 'blur(2px)' },
-        { y: 0, filter: 'blur(0px)', duration: .82 }, .42);
-      if (actions.length) opening.fromTo(actions,
-        { y: 20, scale: .96 },
-        { y: 0, scale: 1, duration: .72, stagger: .09 }, .54);
-      if (sideNote) opening.fromTo(sideNote,
-        { x: 24, rotate: 84 },
-        { x: 0, rotate: 90, duration: 1.0 }, .48);
-      if (scrollHint) opening.fromTo(scrollHint,
-        { y: 16 },
-        { y: 0, duration: .72 }, .68);
-      if (orb) opening.fromTo(orb,
-        { scale: .78, rotation: -15, y: 44 },
-        { scale: 1, rotation: 0, y: 0, duration: 1.7, ease: 'expo.out' }, 0);
-      if (portrait) opening.fromTo(portrait,
-        { scale: 1.13, x: isPhone ? 8 : 36, filter: 'blur(7px)' },
-        { scale: 1, x: 0, filter: 'blur(0px)', duration: 1.9, ease: 'power2.out' }, .06);
+      const kicker = hero.querySelector('.hero-kicker');
+      const titleLines = select<HTMLElement>('.hero-title > span', hero);
+      const intro = hero.querySelector('.hero-bottom');
+      const orb = hero.querySelector('.hero-orb-wrap');
+      const portrait = hero.querySelector('.hero-portrait-backdrop img');
+      const rings = select<HTMLElement>('.orb-ring', hero);
+      const footers = select<HTMLElement>('.hero-side-note, .hero-scroll, .hero-index', hero);
 
-      // Slow orbital movement stays independent of the document's scroll.
-      rings.forEach((ring, index) => {
-        gsap.to(ring, {
-          rotation: index === 1 ? '-=360' : '+=360',
-          duration: 30 + index * 9,
-          repeat: -1,
-          ease: 'none',
-        });
+      const opening = gsap.timeline({
+        defaults: { ease: 'power4.out' },
+        delay: mobile ? 0.06 : 0.12,
       });
-      const core = hero.querySelector<HTMLElement>('.orb-core');
-      if (core) gsap.to(core, { y: -9, duration: 3.4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-      if (orb) gsap.to(orb, { y: -12, duration: 5.8, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.1 });
 
-      const glows = hero.querySelectorAll<HTMLElement>('.hero-glow');
-      if (glows[0]) gsap.to(glows[0], { x: 38, y: 22, scale: 1.14, duration: 8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-      if (glows[1]) gsap.to(glows[1], { x: -26, y: -32, scale: 1.18, duration: 9.5, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-
-      // A small, non-pinning scroll transition gives the hero a cinematic exit.
-      if (isDesktop) {
-        const exit = gsap.timeline({
-          scrollTrigger: {
-            trigger: hero,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: .8,
-            invalidateOnRefresh: true,
-          },
-        });
-        if (titleLines.length) exit.to(titleLines, { y: -28, scale: .97, stagger: .025, ease: 'none' }, 0);
-        if (orb) exit.to(orb, { yPercent: 12, xPercent: 5, scale: 1.12, rotation: 10, ease: 'none' }, 0);
-        if (portrait) exit.to(portrait, { yPercent: 7, scale: 1.08, ease: 'none' }, 0);
+      if (portrait) {
+        opening.fromTo(
+          portrait,
+          { opacity: 0, scale: 1.13, yPercent: 5 },
+          { opacity: mobile ? 0.28 : 0.68, scale: 1, yPercent: 0, duration: 1.8 },
+          0,
+        );
+      }
+      if (orb) {
+        opening.fromTo(
+          orb,
+          { opacity: 0, scale: mobile ? 0.78 : 0.56, rotate: -24, x: mobile ? 18 : 70, y: 36 },
+          { opacity: mobile ? 0.25 : 0.78, scale: 1, rotate: 0, x: 0, y: 0, duration: 1.55 },
+          0.04,
+        );
+      }
+      if (rings.length) {
+        opening.fromTo(
+          rings,
+          { scale: 0.62, rotate: -42, opacity: 0 },
+          { scale: 1, rotate: 0, opacity: 1, duration: 1.3, stagger: 0.1, ease: 'back.out(1.2)' },
+          0.2,
+        );
+      }
+      if (kicker) {
+        opening.fromTo(
+          kicker,
+          { opacity: 0, y: 26, x: -18, filter: 'blur(7px)' },
+          { opacity: 1, y: 0, x: 0, filter: 'blur(0px)', duration: 0.85 },
+          0.16,
+        );
+      }
+      if (titleLines.length) {
+        opening.fromTo(
+          titleLines,
+          { opacity: 0.18, y: mobile ? 38 : 64, rotateX: mobile ? -8 : -16, filter: 'blur(7px)', transformOrigin: '50% 100%' },
+          { opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)', duration: mobile ? 0.95 : 1.16, stagger: mobile ? 0.11 : 0.15, ease: 'power4.out' },
+          0.34,
+        );
+      }
+      if (intro) {
+        opening.fromTo(
+          intro,
+          { opacity: 0.2, y: 34, filter: 'blur(4px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.96 },
+          mobile ? 0.82 : 1.02,
+        );
+      }
+      if (footers.length) {
+        opening.fromTo(
+          footers,
+          { opacity: 0.2, y: 18 },
+          { opacity: 1, y: 0, duration: 0.8, stagger: 0.1 },
+          mobile ? 1 : 1.18,
+        );
       }
 
-      // Cursor parallax is limited to fine-pointer devices.
-      if (isDesktop && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        const moveOrbX = orb ? gsap.quickTo(orb, 'x', { duration: .75, ease: 'power3.out' }) : null;
-        const moveOrbY = orb ? gsap.quickTo(orb, 'y', { duration: .75, ease: 'power3.out' }) : null;
-        const movePortraitX = portrait ? gsap.quickTo(portrait, 'x', { duration: .9, ease: 'power3.out' }) : null;
-        const movePortraitY = portrait ? gsap.quickTo(portrait, 'y', { duration: .9, ease: 'power3.out' }) : null;
-        const onPointerMove = (event: PointerEvent) => {
-          const bounds = hero.getBoundingClientRect();
-          const nx = (event.clientX - bounds.left) / Math.max(bounds.width, 1) - .5;
-          const ny = (event.clientY - bounds.top) / Math.max(bounds.height, 1) - .5;
-          moveOrbX?.(nx * 25);
-          moveOrbY?.(ny * 18);
-          movePortraitX?.(nx * -13);
-          movePortraitY?.(ny * -9);
-        };
-        const onPointerLeave = () => {
-          moveOrbX?.(0);
-          moveOrbY?.(0);
-          movePortraitX?.(0);
-          movePortraitY?.(0);
-        };
-        hero.addEventListener('pointermove', onPointerMove, { passive: true });
-        hero.addEventListener('pointerleave', onPointerLeave, { passive: true });
-        pointerCleanups.push(() => {
-          hero.removeEventListener('pointermove', onPointerMove);
-          hero.removeEventListener('pointerleave', onPointerLeave);
+      // Ambient motion keeps the hero alive after the entrance has completed.
+      if (orb && !mobile) {
+        gsap.to(orb, {
+          y: -13,
+          duration: 4.8,
+          ease: 'sine.inOut',
+          repeat: -1,
+          yoyo: true,
         });
       }
-    }
+      if (rings.length && !mobile) {
+        gsap.to(rings[0], { rotate: 360, duration: 42, ease: 'none', repeat: -1 });
+        if (rings[1]) gsap.to(rings[1], { rotate: -360, duration: 58, ease: 'none', repeat: -1 });
+      }
+      if (hero) {
+        const glows = select<HTMLElement>('.hero-glow', hero);
+        glows.forEach((glow, index) => {
+          gsap.to(glow, {
+            x: index % 2 ? -18 : 20,
+            y: index % 2 ? 15 : -13,
+            scale: 1.12,
+            duration: 6 + index * 1.2,
+            ease: 'sine.inOut',
+            repeat: -1,
+            yoyo: true,
+          });
+        });
+      }
 
-    // All following scenes animate in the normal document flow. Nothing is pinned.
-    const makeScene = (
-      selector: string,
-      build: (timeline: gsap.core.Timeline, section: HTMLElement) => void,
-    ) => {
-      const section = element.querySelector<HTMLElement>(selector);
-      if (!section) return;
-      const timeline = gsap.timeline({
+      return { hero, titleLines, orb, portrait, intro, opening };
+    };
+
+    const makeDesktopStory = () => {
+      const entrance = animateHeroEntrance(false);
+      if (!entrance) return;
+      const { hero, titleLines, orb, portrait, intro } = entrance;
+
+      // The opening scene transforms with the scroll, but never locks the page.
+      const heroScroll = gsap.timeline({
         scrollTrigger: {
-          trigger: section,
-          start: isDesktop ? 'top 82%' : 'top 91%',
-          end: isDesktop ? 'bottom 34%' : 'bottom 76%',
-          scrub: isDesktop ? .78 : false,
-          toggleActions: 'play none none reverse',
+          trigger: hero,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.8,
           invalidateOnRefresh: true,
         },
       });
-      build(timeline, section);
+      heroScroll
+        .to(titleLines, { yPercent: -22, scale: 0.88, opacity: 0.42, stagger: 0.015, ease: 'none' }, 0)
+        .to(orb, { xPercent: 13, yPercent: 17, scale: 1.17, rotate: 18, opacity: 0.58, ease: 'none' }, 0)
+        .to(portrait, { yPercent: 11, scale: 1.1, ease: 'none' }, 0)
+        .to(intro, { y: -28, opacity: 0.32, ease: 'none' }, 0);
+
+      const manifesto = element.querySelector<HTMLElement>('.manifesto-section');
+      if (manifesto) {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: manifesto, start: 'top 82%', end: 'bottom 22%', scrub: 0.75, invalidateOnRefresh: true },
+        });
+        tl.fromTo(select('.manifesto-left .eyebrow', manifesto), { x: -100, opacity: 0.3 }, { x: 0, opacity: 1, ease: 'none', duration: 0.85 }, 0)
+          .fromTo(select('.manifesto-orbit', manifesto), { x: -155, y: 62, scale: 0.72, rotate: -48, opacity: 0.35 }, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, ease: 'none', duration: 1.05 }, 0.08)
+          .fromTo(select('.manifesto-title', manifesto), { x: 130, y: 36, opacity: 0.3, filter: 'blur(5px)' }, { x: 0, y: 0, opacity: 1, filter: 'blur(0px)', ease: 'none', duration: 1.05 }, 0.1)
+          .fromTo(select('.manifesto-copy', manifesto), { x: 90, y: 22, opacity: 0.3 }, { x: 0, y: 0, opacity: 1, ease: 'none', duration: 0.92 }, 0.26)
+          .fromTo(select('.focus-item', manifesto), { x: 120, rotateY: 12, opacity: 0.35 }, { x: 0, rotateY: 0, opacity: 1, stagger: 0.12, ease: 'none', duration: 1 }, 0.34);
+      }
+
+      const works = element.querySelector<HTMLElement>('.works-section');
+      if (works) {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: works, start: 'top 82%', end: 'bottom 18%', scrub: 0.75, invalidateOnRefresh: true },
+        });
+        const cards = select<HTMLElement>('.project-grid--home .project-card', works);
+        tl.fromTo(select('.section-heading', works), { y: 58, opacity: 0.28, filter: 'blur(4px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', ease: 'none', duration: 0.86 }, 0)
+          .fromTo(cards, {
+            y: 92,
+            x: (index) => index % 2 ? 42 : -42,
+            rotateY: (index) => index % 2 ? 9 : -9,
+            scale: 0.88,
+            opacity: 0.32,
+            transformPerspective: 1000,
+          }, {
+            y: 0, x: 0, rotateY: 0, scale: 1, opacity: 1,
+            stagger: 0.13, ease: 'none', duration: 1.06,
+          }, 0.12);
+        const progress = works.querySelector<HTMLElement>('.works-progress span');
+        if (progress) tl.fromTo(progress, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, ease: 'none', duration: 0.9 }, 0.28);
+      }
+
+      const expertise = element.querySelector<HTMLElement>('.expertise-section');
+      if (expertise) {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: expertise, start: 'top 82%', end: 'bottom 20%', scrub: 0.75, invalidateOnRefresh: true },
+        });
+        const rows = select<HTMLElement>('.expertise-row', expertise);
+        tl.fromTo(select('.section-heading', expertise), { x: -120, opacity: 0.32 }, { x: 0, opacity: 1, ease: 'none', duration: 0.9 }, 0)
+          .fromTo(rows, {
+            x: (index) => index % 2 ? 125 : -125,
+            y: 30,
+            rotate: (index) => index % 2 ? 2 : -2,
+            opacity: 0.32,
+          }, {
+            x: 0, y: 0, rotate: 0, opacity: 1, stagger: 0.15, ease: 'none', duration: 1.02,
+          }, 0.12)
+          .fromTo(select('.expertise-icon', expertise), { rotate: -55, scale: 0.62 }, { rotate: 0, scale: 1, stagger: 0.12, ease: 'none', duration: 0.9 }, 0.2);
+      }
+
+      const journey = element.querySelector<HTMLElement>('.journey-section');
+      if (journey) {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: journey, start: 'top 82%', end: 'bottom 20%', scrub: 0.75, invalidateOnRefresh: true },
+        });
+        tl.fromTo(select('.journey-intro', journey), { x: -130, opacity: 0.32, rotateY: -9 }, { x: 0, opacity: 1, rotateY: 0, ease: 'none', duration: 0.95 }, 0)
+          .fromTo(select('.journey-item', journey), {
+            x: (index) => index % 2 ? 128 : -128,
+            y: 56,
+            scale: 0.9,
+            opacity: 0.3,
+          }, {
+            x: 0, y: 0, scale: 1, opacity: 1, stagger: 0.17, ease: 'none', duration: 1.05,
+          }, 0.12);
+      }
+
+      const closing = element.querySelector<HTMLElement>('.home-contact');
+      if (closing) {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: closing, start: 'top 82%', end: 'bottom 20%', scrub: 0.75, invalidateOnRefresh: true },
+        });
+        tl.fromTo(select('.home-contact .eyebrow', closing), { x: -90, opacity: 0.35 }, { x: 0, opacity: 1, ease: 'none', duration: 0.9 }, 0)
+          .fromTo(select('.home-contact h2', closing), { x: -140, y: 42, opacity: 0.3, filter: 'blur(5px)' }, { x: 0, y: 0, opacity: 1, filter: 'blur(0px)', ease: 'none', duration: 1.04 }, 0.08)
+          .fromTo(select('.home-contact-bottom', closing), { x: 110, y: 24, opacity: 0.32 }, { x: 0, y: 0, opacity: 1, ease: 'none', duration: 0.94 }, 0.34)
+          .fromTo(select('.contact-grid-art', closing), { x: 160, scale: 0.62, rotate: -40, opacity: 0.2 }, { x: 0, scale: 1, rotate: 0, opacity: 1, ease: 'none', duration: 1.02 }, 0.12);
+      }
+
+      // Pointer depth: a gentle parallax follows the cursor without affecting scroll.
+      const pointerTarget = hero.querySelector<HTMLElement>('.hero-orb-wrap');
+      const pointerListener = (event: PointerEvent) => {
+        if (!pointerTarget) return;
+        const rect = hero.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+        const y = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+        gsap.to(pointerTarget, { rotateY: x * 8, rotateX: -y * 6, duration: 0.8, ease: 'power3.out', overwrite: 'auto' });
+      };
+      hero.addEventListener('pointermove', pointerListener, { passive: true });
+      const removePointer = () => hero.removeEventListener('pointermove', pointerListener);
+
+      // Project tiles tilt independently on precise pointers, and settle on exit.
+      const cardCleanup: Array<() => void> = [];
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        select<HTMLElement>('.project-grid--home .project-card').forEach((card) => {
+          const move = (event: PointerEvent) => {
+            const rect = card.getBoundingClientRect();
+            const px = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+            const py = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+            gsap.to(card, {
+              rotateX: -py * 3.2,
+              rotateY: px * 3.2,
+              transformPerspective: 1100,
+              transformOrigin: 'center center',
+              duration: 0.42,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            });
+          };
+          const reset = () => gsap.to(card, {
+            rotateX: 0, rotateY: 0, duration: 0.65, ease: 'elastic.out(1,0.55)', overwrite: 'auto',
+          });
+          card.addEventListener('pointermove', move, { passive: true });
+          card.addEventListener('pointerleave', reset);
+          cardCleanup.push(() => {
+            card.removeEventListener('pointermove', move);
+            card.removeEventListener('pointerleave', reset);
+          });
+        });
+      }
+
+      return () => {
+        removePointer();
+        cardCleanup.forEach((cleanup) => cleanup());
+      };
     };
 
-    // APPROACH — orbit, typography and focus rows arrive in layered depth.
-    makeScene('.manifesto-section', (timeline, section) => {
-      const label = section.querySelector<HTMLElement>('.manifesto-left .eyebrow');
-      const orbit = section.querySelector<HTMLElement>('.manifesto-orbit');
-      const title = section.querySelector<HTMLElement>('.manifesto-title');
-      const copy = section.querySelector<HTMLElement>('.manifesto-copy');
-      const rows = section.querySelectorAll<HTMLElement>('.focus-item');
-      if (label) timeline.fromTo(label, { x: -72 }, { x: 0, duration: .82, ease: 'power3.out' }, 0);
-      if (orbit) timeline.fromTo(orbit,
-        { x: -105, y: 54, scale: .74, rotation: -48 },
-        { x: 0, y: 0, scale: 1, rotation: 0, duration: 1.08, ease: 'power3.out' }, .04);
-      if (title) timeline.fromTo(title,
-        { x: isDesktop ? 128 : 42, y: 28, rotationY: isDesktop ? -10 : -3 },
-        { x: 0, y: 0, rotationY: 0, duration: 1.0, ease: 'power3.out' }, .08);
-      if (copy) timeline.fromTo(copy, { x: isDesktop ? 86 : 24, y: 18 }, { x: 0, y: 0, duration: .9, ease: 'power3.out' }, .22);
-      if (rows.length) timeline.fromTo(rows,
-        { x: isDesktop ? 118 : 28, rotationY: isDesktop ? 9 : 0, y: 16 },
-        { x: 0, rotationY: 0, y: 0, duration: 1.0, stagger: .13, ease: 'power3.out' }, .3);
-    });
+    const makeMobileStory = () => {
+      const entrance = animateHeroEntrance(true);
+      if (!entrance) return;
+      const sections = [
+        { selector: '.manifesto-section', items: '.manifesto-left .eyebrow, .manifesto-orbit, .manifesto-title, .manifesto-copy, .focus-item' },
+        { selector: '.works-section', items: '.section-heading, .project-card' },
+        { selector: '.expertise-section', items: '.section-heading, .expertise-row' },
+        { selector: '.journey-section', items: '.journey-intro, .journey-item' },
+        { selector: '.home-contact', items: '.eyebrow, h2, .home-contact-bottom, .contact-grid-art' },
+      ];
 
-    // SELECTED WORK — a dramatic staggered card entrance without a horizontal rail.
-    makeScene('.works-section', (timeline, section) => {
-      const heading = section.querySelector<HTMLElement>('.section-heading');
-      const cards = section.querySelectorAll<HTMLElement>('.project-grid--home .project-card');
-      const progress = section.querySelector<HTMLElement>('.works-progress span');
-      if (heading) timeline.fromTo(heading, { y: 54, rotateX: 5 }, { y: 0, rotateX: 0, duration: .9, ease: 'power3.out' }, 0);
-      if (cards.length) timeline.fromTo(cards,
-        {
-          y: isDesktop ? 86 : 34,
-          x: (index) => isDesktop ? (index % 2 ? 48 : -48) : 0,
-          rotationY: (index) => isDesktop ? (index % 2 ? 9 : -9) : 0,
-          scale: isDesktop ? .91 : .97,
-        },
-        { y: 0, x: 0, rotationY: 0, scale: 1, duration: 1.0, stagger: .12, ease: 'power3.out' }, .1);
-      if (progress) timeline.fromTo(progress, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: .95, ease: 'none' }, .27);
-    });
+      sections.forEach(({ selector, items }) => {
+        const scene = element.querySelector<HTMLElement>(selector);
+        if (!scene) return;
+        const targets = select<HTMLElement>(items, scene);
+        if (!targets.length) return;
+        gsap.fromTo(
+          targets,
+          { y: 34, x: (index) => index % 2 ? 18 : -18, scale: 0.97, opacity: 0.34, filter: 'blur(3px)' },
+          {
+            y: 0, x: 0, scale: 1, opacity: 1, filter: 'blur(0px)',
+            duration: 0.82,
+            ease: 'power3.out',
+            stagger: 0.075,
+            scrollTrigger: {
+              trigger: scene,
+              start: 'top 84%',
+              once: true,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      });
 
-    // EXPERTISE — alternating movement, icon rotation and a slight 3D settle.
-    makeScene('.expertise-section', (timeline, section) => {
-      const heading = section.querySelector<HTMLElement>('.section-heading');
-      const rows = section.querySelectorAll<HTMLElement>('.expertise-row');
-      const icons = section.querySelectorAll<HTMLElement>('.expertise-icon');
-      if (heading) timeline.fromTo(heading, { x: -94, y: 18 }, { x: 0, y: 0, duration: .9, ease: 'power3.out' }, 0);
-      if (rows.length) timeline.fromTo(rows,
-        {
-          x: (index) => isDesktop ? (index % 2 ? 116 : -116) : (index % 2 ? 22 : -22),
-          y: 30,
-          rotationY: (index) => isDesktop ? (index % 2 ? 7 : -7) : 0,
-        },
-        { x: 0, y: 0, rotationY: 0, duration: 1.0, stagger: .15, ease: 'power3.out' }, .1);
-      if (icons.length) timeline.fromTo(icons,
-        { rotation: -55, scale: .72 },
-        { rotation: 0, scale: 1, duration: .82, stagger: .13, ease: 'back.out(1.6)' }, .15);
-    });
+      const hero = entrance.hero;
+      const orb = entrance.orb;
+      const portrait = entrance.portrait;
+      const intro = entrance.intro;
+      if (hero) {
+        gsap.timeline({
+          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.5 },
+        })
+          .to(orb, { yPercent: 12, scale: 1.08, rotate: 10, opacity: 0.16, ease: 'none' }, 0)
+          .to(portrait, { yPercent: 9, scale: 1.08, ease: 'none' }, 0)
+          .to(intro, { y: -18, opacity: 0.5, ease: 'none' }, 0);
+      }
 
-    // JOURNEY — timeline entries glide into alignment one after another.
-    makeScene('.journey-section', (timeline, section) => {
-      const intro = section.querySelector<HTMLElement>('.journey-intro');
-      const items = section.querySelectorAll<HTMLElement>('.journey-item');
-      if (intro) timeline.fromTo(intro,
-        { x: -96, y: 24, rotationY: isDesktop ? -8 : 0 },
-        { x: 0, y: 0, rotationY: 0, duration: 1.0, ease: 'power3.out' }, 0);
-      if (items.length) timeline.fromTo(items,
-        {
-          x: (index) => isDesktop ? (index % 2 ? 92 : -92) : 0,
-          y: isDesktop ? 46 : 26,
-          scale: isDesktop ? .94 : .98,
-        },
-        { x: 0, y: 0, scale: 1, duration: 1.0, stagger: .17, ease: 'power3.out' }, .12);
-    });
-
-    // CLOSING — the last CTA has a slower, more theatrical arrival.
-    makeScene('.home-contact', (timeline, section) => {
-      const eyebrow = section.querySelector<HTMLElement>('.eyebrow');
-      const title = section.querySelector<HTMLElement>('h2');
-      const bottom = section.querySelector<HTMLElement>('.home-contact-bottom');
-      const art = section.querySelector<HTMLElement>('.contact-grid-art');
-      if (eyebrow) timeline.fromTo(eyebrow, { x: -72 }, { x: 0, duration: .9, ease: 'power3.out' }, 0);
-      if (title) timeline.fromTo(title,
-        { x: -128, y: 42, rotationY: isDesktop ? -7 : 0 },
-        { x: 0, y: 0, rotationY: 0, duration: 1.1, ease: 'power3.out' }, .06);
-      if (bottom) timeline.fromTo(bottom, { x: isDesktop ? 104 : 24, y: 24 }, { x: 0, y: 0, duration: 1.0, ease: 'power3.out' }, .26);
-      if (art) timeline.fromTo(art,
-        { x: 152, scale: .72, rotation: -28 },
-        { x: 0, scale: 1, rotation: 0, duration: 1.15, ease: 'power3.out' }, .08);
-    });
-
-    const refresh = () => ScrollTrigger.refresh();
-    const fontsReady = document.fonts?.ready ?? Promise.resolve();
-    let refreshFrame = 0;
-    let disposed = false;
-    Promise.resolve(fontsReady).then(() => {
-      if (!disposed) refreshFrame = requestAnimationFrame(refresh);
-    });
-
-    return () => {
-      disposed = true;
-      cancelAnimationFrame(refreshFrame);
-      pointerCleanups.forEach((cleanup) => cleanup());
+      // Keep the orbit alive on touch screens, without expensive continuous RAF work.
+      if (orb) gsap.to(orb, { y: -6, duration: 5.5, ease: 'sine.inOut', repeat: -1, yoyo: true });
+      return undefined;
     };
+
+    media.add('(min-width: 1024px)', makeDesktopStory);
+    media.add('(max-width: 1023px)', makeMobileStory);
+
+    return () => media.revert();
   }, []);
 
   return (
