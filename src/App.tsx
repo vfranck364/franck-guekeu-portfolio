@@ -4,6 +4,10 @@ import { SiteProvider, useSite } from './context/SiteContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PageTransition } from './components/PageTransition';
+import { ArrowUpRight } from 'lucide-react';
+import { SpaceBackground } from './components/SpaceBackground';
+import { projects } from './data/projects';
+
 const HomePage = lazy(() => import('./sections/home/HomePage').then((module) => ({ default: module.HomePage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })));
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then((module) => ({ default: module.ProjectsPage })));
@@ -12,9 +16,6 @@ const ExpertisePage = lazy(() => import('./pages/ExpertisePage').then((module) =
 const ExperiencePage = lazy(() => import('./pages/ExperiencePage').then((module) => ({ default: module.ExperiencePage })));
 const ContactPage = lazy(() => import('./pages/ContactPage').then((module) => ({ default: module.ContactPage })));
 const CVPage = lazy(() => import('./pages/CVPage').then((module) => ({ default: module.CVPage })));
-import { ArrowUpRight } from 'lucide-react';
-import { SpaceBackground } from './components/SpaceBackground';
-import { projects } from './data/projects';
 
 const scrollPositions = new Map<string, number>();
 
