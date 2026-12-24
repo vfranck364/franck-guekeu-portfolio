@@ -22,13 +22,22 @@ export function HomePage() {
     // completes the entrance choreography, holds long enough to be read, then
     // exits before ScrollTrigger releases the pin and advances to the next scene.
     const installPinnedScenes = (mobile: boolean) => {
-      const scenes = select<HTMLElement>('.cinematic-scene');
+      // Long editorial sections must remain in normal document flow on touch
+      // layouts. Only the compact hero is pinned there; desktop keeps its
+      // chapter-style pinned choreography.
+      const scenes = select<HTMLElement>('.cinematic-scene').filter((scene) =>
+        !mobile || scene.dataset.scene === 'hero',
+      );
+
       scenes.forEach((scene, index) => {
         const children = Array.from(scene.children).filter((child) =>
-          !child.classList.contains('hero-grid') && !child.classList.contains('hero-glow'),
+          !child.classList.contains('hero-grid')
+          && !child.classList.contains('hero-glow')
+          && !child.classList.contains('scene-progress'),
         );
-        const base = mobile ? 1.25 : 1.65;
-        const contentAllowance = mobile ? 0.22 : 0.12;
+        const progress = scene.querySelector<HTMLElement>('.scene-progress span');
+        const base = mobile ? 1.35 : 1.65;
+        const contentAllowance = mobile ? 0.1 : 0.12;
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: scene,
@@ -36,22 +45,27 @@ export function HomePage() {
             end: () => '+=' + Math.max(window.innerHeight * base, scene.scrollHeight * contentAllowance),
             pin: true,
             pinSpacing: true,
-            scrub: mobile ? 0.55 : 0.8,
+            scrub: mobile ? 0.45 : 0.8,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             refreshPriority: 1,
-            id: 'portfolio-scene-' + index,
+            id: 'portfolio-scene-' + (scene.dataset.scene || index),
           },
         });
+
+        if (progress) {
+          timeline.fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 1.08, ease: 'none' }, 0);
+        }
+
         if (children.length) {
           timeline.to(children, {
-            yPercent: mobile ? -5 : -8,
+            yPercent: mobile ? -4 : -8,
             scale: mobile ? 0.99 : 0.975,
             opacity: 0,
-            stagger: { each: 0.025, from: 'end' },
+            stagger: { each: 0.018, from: 'end' },
             ease: 'none',
-            duration: 0.22,
-          }, 0.78);
+            duration: 0.17,
+          }, 0.86);
         }
       });
     };
@@ -311,40 +325,93 @@ export function HomePage() {
       };
     };
 
-    const makeMobileStory = () => {
+    const makeResponsiveStory = (smallScreen: boolean) => {
       installPinnedScenes(true);
-      const entrance = animateHeroEntrance(true);
+      const entrance = animateHeroEntrance(smallScreen);
       if (!entrance) return;
-      const sections = [
-        { selector: '.manifesto-section', items: '.manifesto-left .eyebrow, .manifesto-orbit, .manifesto-title, .manifesto-copy, .focus-item' },
-        { selector: '.works-section', items: '.section-heading, .project-card' },
-        { selector: '.expertise-section', items: '.section-heading, .expertise-row' },
-        { selector: '.journey-section', items: '.journey-intro, .journey-item' },
-        { selector: '.home-contact', items: '.eyebrow, h2, .home-contact-bottom, .contact-grid-art' },
-      ];
 
-      sections.forEach(({ selector, items }) => {
-        const scene = element.querySelector<HTMLElement>(selector);
-        if (!scene) return;
-        const targets = select<HTMLElement>(items, scene);
-        if (!targets.length) return;
+      // The remaining chapters scroll naturally. Each content block owns its
+      // own reveal trigger, so long sections never animate all their content
+      // at once or fade it before it has been read.
+      const flowScenes = select<HTMLElement>('.cinematic-scene:not(.hero-stage)');
+      flowScenes.forEach((scene) => {
+        const progress = scene.querySelector<HTMLElement>('.scene-progress span');
+        if (progress) {
+          gsap.fromTo(
+            progress,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: scene,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.3,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+      });
+
+      const reveal = (target: HTMLElement, index = 0, direction: 'up' | 'alternate' = 'up') => {
+        const distance = smallScreen ? 22 : 28;
+        const horizontal = direction === 'alternate' ? (index % 2 ? 13 : -13) : 0;
         gsap.fromTo(
-          targets,
-          { y: 34, x: (index) => index % 2 ? 18 : -18, scale: 0.97, opacity: 0.34, filter: 'blur(3px)' },
+          target,
           {
-            y: 0, x: 0, scale: 1, opacity: 1, filter: 'blur(0px)',
-            duration: 0.82,
+            y: distance,
+            x: horizontal,
+            scale: 0.986,
+            opacity: 0.28,
+          },
+          {
+            y: 0,
+            x: 0,
+            scale: 1,
+            opacity: 1,
+            duration: smallScreen ? 0.62 : 0.72,
             ease: 'power3.out',
-            stagger: 0.075,
+            overwrite: 'auto',
             scrollTrigger: {
-              trigger: scene,
-              start: 'top 84%',
-              once: true,
+              trigger: target,
+              start: 'top 88%',
+              end: 'top 64%',
+              toggleActions: 'play none none reverse',
               invalidateOnRefresh: true,
             },
           },
         );
-      });
+      };
+
+      const revealGroup = (
+        scene: HTMLElement | null,
+        selector: string,
+        direction: 'up' | 'alternate' = 'up',
+      ) => {
+        if (!scene) return;
+        select<HTMLElement>(selector, scene).forEach((target, index) => reveal(target, index, direction));
+      };
+
+      const manifesto = element.querySelector<HTMLElement>('.manifesto-section');
+      revealGroup(manifesto, '.manifesto-left > .eyebrow, .manifesto-orbit, .manifesto-title, .manifesto-copy');
+      revealGroup(manifesto, '.focus-item', 'alternate');
+
+      const works = element.querySelector<HTMLElement>('.works-section');
+      revealGroup(works, '.section-heading > *, .project-card', 'alternate');
+      revealGroup(works, '.section-footer-link');
+
+      const expertise = element.querySelector<HTMLElement>('.expertise-section');
+      revealGroup(expertise, '.section-heading > *, .expertise-more');
+      revealGroup(expertise, '.expertise-row', 'alternate');
+
+      const journey = element.querySelector<HTMLElement>('.journey-section');
+      revealGroup(journey, '.section-heading > *, .journey-intro > .text-link');
+      revealGroup(journey, '.journey-item', 'alternate');
+
+      const closing = element.querySelector<HTMLElement>('.home-contact');
+      revealGroup(closing, '.eyebrow, h2, .home-contact-bottom, .contact-grid-art');
 
       const hero = entrance.hero;
       const orb = entrance.orb;
@@ -352,20 +419,31 @@ export function HomePage() {
       const intro = entrance.intro;
       if (hero) {
         gsap.timeline({
-          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.5 },
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          },
         })
           .to(orb, { yPercent: 12, scale: 1.08, rotate: 10, opacity: 0.16, ease: 'none' }, 0)
           .to(portrait, { yPercent: 9, scale: 1.08, ease: 'none' }, 0)
           .to(intro, { y: -18, opacity: 0.5, ease: 'none' }, 0);
       }
 
-      // Keep the orbit alive on touch screens, without expensive continuous RAF work.
-      if (orb) gsap.to(orb, { y: -6, duration: 5.5, ease: 'sine.inOut', repeat: -1, yoyo: true });
+      // One low-amplitude ambient movement on touch screens; no pointer-driven
+      // tilt or continuous blur filters are used on compact devices.
+      if (orb && smallScreen) {
+        gsap.to(orb, { y: -5, duration: 6, ease: 'sine.inOut', repeat: -1, yoyo: true });
+      }
+
       return undefined;
     };
 
     media.add('(min-width: 1024px)', makeDesktopStory);
-    media.add('(max-width: 1023px)', makeMobileStory);
+    media.add('(min-width: 761px) and (max-width: 1023px)', () => makeResponsiveStory(false));
+    media.add('(max-width: 760px)', () => makeResponsiveStory(true));
 
     return () => media.revert();
   }, []);
@@ -373,6 +451,7 @@ export function HomePage() {
   return (
     <main id="main-content" ref={root} className="home-page">
       <section className="hero-stage cinematic-scene" id="top" data-scene="hero">
+        <div className="scene-progress" aria-hidden="true"><span /></div>
         <div className="hero-grid" /><div className="hero-portrait-backdrop" aria-hidden="true"><img src="/images/profile/franck.webp" alt="" fetchPriority="high" /></div>
         <div className="hero-glow hero-glow--one"/><div className="hero-glow hero-glow--two"/>
         <div className="hero-orb-wrap"><div className="hero-orb"><div className="orb-ring orb-ring--one"/><div className="orb-ring orb-ring--two"/><div className="orb-ring orb-ring--three"/><div className="orb-core"><img src="/images/profile/franck.webp" alt="Portrait de Franck GUEKEU"/><span className="sr-only">FG</span></div><div className="orb-point orb-point--one"/><div className="orb-point orb-point--two"/></div><span className="orb-label orb-label--top">IDEAS / CODE / IMPACT</span><span className="orb-label orb-label--bottom">AI · SOFTWARE · SYSTEMS</span></div>
@@ -387,6 +466,7 @@ export function HomePage() {
       </section>
 
       <section className="manifesto-section section-pad cinematic-scene" data-scene="approach">
+        <div className="scene-progress" aria-hidden="true"><span /></div>
         <div className="container manifesto-grid">
           <div className="manifesto-left"><p className="eyebrow"><span className="eyebrow-dot"/>{t.home.manifestoLabel}</p><div className="manifesto-orbit" data-parallax><span>FG</span><i/><b/><small>BUILD WITH INTENTION</small></div></div>
           <div className="manifesto-right"><h2 className="manifesto-title">{t.home.manifestoTitle}</h2><p className="manifesto-copy">{t.home.manifestoText}</p><div className="focus-list">{t.home.focus.map((item, index) => <div className="focus-item" key={item}><span>0{index + 1}</span><strong>{item}</strong><ArrowUpRight size={16}/></div>)}</div></div>
@@ -394,14 +474,16 @@ export function HomePage() {
       </section>
 
       <section className="works-section section-pad cinematic-scene" data-scene="works">
-        <div className="container"><SectionHeading eyebrow={t.home.worksLabel} title={t.home.worksTitle} text={t.home.worksText}/>
+        <div className="scene-progress" aria-hidden="true"><span /></div>
+        <div className="container"><SectionHeading reveal={false} eyebrow={t.home.worksLabel} title={t.home.worksTitle} text={t.home.worksText}/>
           <div className="works-rail-viewport"><div className="project-grid project-grid--home">{featuredProjects.slice(0, 4).map((project, index) => <ProjectCard project={project} index={index} key={project.slug}/>)}</div></div>
           <div className="works-progress"><span/></div><div className="section-footer-link"><Link to="/projects" className="text-link">{t.common.allProjects}<ArrowUpRight size={17}/></Link><span className="mono-note">08 PROJECTS / AND COUNTING</span></div>
         </div>
       </section>
 
       <section className="expertise-section section-pad cinematic-scene" data-scene="expertise">
-        <div className="container expertise-home-grid"><div><SectionHeading eyebrow={t.home.expertiseLabel} title={t.home.expertiseTitle}/><Link to="/expertise" className="text-link expertise-more">{t.nav.expertise}<ArrowUpRight size={17}/></Link></div>
+        <div className="scene-progress" aria-hidden="true"><span /></div>
+        <div className="container expertise-home-grid"><div><SectionHeading reveal={false} eyebrow={t.home.expertiseLabel} title={t.home.expertiseTitle}/><Link to="/expertise" className="text-link expertise-more">{t.nav.expertise}<ArrowUpRight size={17}/></Link></div>
           <div className="expertise-list">{t.home.expertise.map((item, index) => {
             const icons = [<Braces size={20}/>, <Cpu size={20}/>, <Workflow size={20}/>, <Layers3 size={20}/>];
             return <article className="expertise-row" key={item.title}><span className="expertise-icon">{icons[index]}</span><div><h3>{item.title}</h3><p>{item.text}</p></div><span className="expertise-number">0{index + 1}</span></article>;
@@ -411,10 +493,11 @@ export function HomePage() {
       </section>
 
       <section className="journey-section section-pad cinematic-scene" data-scene="journey">
-        <div className="container journey-grid"><div className="journey-intro"><SectionHeading eyebrow={t.home.journeyLabel} title={t.home.journeyTitle} text={t.home.journeyText}/><Link to="/about" className="text-link">{t.nav.about}<ArrowUpRight size={17}/></Link></div><div className="journey-timeline">{t.home.journeySteps.map((step) => <article className="journey-item" key={step.year}><span className="journey-dot"/><span className="journey-year">{step.year}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></article>)}</div></div>
+        <div className="scene-progress" aria-hidden="true"><span /></div>
+        <div className="container journey-grid"><div className="journey-intro"><SectionHeading reveal={false} eyebrow={t.home.journeyLabel} title={t.home.journeyTitle} text={t.home.journeyText}/><Link to="/about" className="text-link">{t.nav.about}<ArrowUpRight size={17}/></Link></div><div className="journey-timeline">{t.home.journeySteps.map((step) => <article className="journey-item" key={step.year}><span className="journey-dot"/><span className="journey-year">{step.year}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></article>)}</div></div>
       </section>
 
-      <section className="home-contact section-pad cinematic-scene" data-scene="contact"><div className="container home-contact-inner"><div className="contact-grid-art"><span/><span/><span/></div><p className="eyebrow"><span className="eyebrow-dot"/>{t.home.contactLabel}</p><h2>{t.home.contactTitle}</h2><div className="home-contact-bottom"><p>{t.home.contactText}</p><Link to="/contact" className="round-cta"><span>{t.home.contactCta}</span><ArrowUpRight size={23}/></Link></div></div></section>
+      <section className="home-contact section-pad cinematic-scene" data-scene="contact">><div className="scene-progress" aria-hidden="true"><span /></div><div className="container home-contact-inner"><div className="contact-grid-art"><span/><span/><span/></div><p className="eyebrow"><span className="eyebrow-dot"/>{t.home.contactLabel}</p><h2>{t.home.contactTitle}</h2><div className="home-contact-bottom"><p>{t.home.contactText}</p><Link to="/contact" className="round-cta"><span>{t.home.contactCta}</span><ArrowUpRight size={23}/></Link></div></div></section>
     </main>
   );
 }
