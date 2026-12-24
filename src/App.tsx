@@ -1,17 +1,17 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { SiteProvider, useSite } from './context/SiteContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PageTransition } from './components/PageTransition';
-import { HomePage } from './sections/home/HomePage';
-import { AboutPage } from './pages/AboutPage';
-import { ProjectsPage } from './pages/ProjectsPage';
-import { ProjectDetailPage } from './pages/ProjectDetailPage';
-import { ExpertisePage } from './pages/ExpertisePage';
-import { ExperiencePage } from './pages/ExperiencePage';
-import { ContactPage } from './pages/ContactPage';
-import { CVPage } from './pages/CVPage';
+const HomePage = lazy(() => import('./sections/home/HomePage').then((module) => ({ default: module.HomePage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })));
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then((module) => ({ default: module.ProjectsPage })));
+const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage').then((module) => ({ default: module.ProjectDetailPage })));
+const ExpertisePage = lazy(() => import('./pages/ExpertisePage').then((module) => ({ default: module.ExpertisePage })));
+const ExperiencePage = lazy(() => import('./pages/ExperiencePage').then((module) => ({ default: module.ExperiencePage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then((module) => ({ default: module.ContactPage })));
+const CVPage = lazy(() => import('./pages/CVPage').then((module) => ({ default: module.CVPage })));
 import { ArrowUpRight } from 'lucide-react';
 import { SpaceBackground } from './components/SpaceBackground';
 import { projects } from './data/projects';
@@ -154,7 +154,8 @@ function AppShell() {
         <RouteMetadata />
         <Navbar />
         <PageTransition>
-          <Routes>
+          <Suspense fallback={<main className="route-loading container" aria-live="polite"><p className="eyebrow"><span className="eyebrow-dot" />CHARGEMENT</p><span className="route-loading-line" /></main>}>
+            <Routes>
             <Route path="/" element={<HomePage/>}/>
             <Route path="/about" element={<AboutPage/>}/>
             <Route path="/projects" element={<ProjectsPage/>}/>
@@ -164,7 +165,8 @@ function AppShell() {
             <Route path="/contact" element={<ContactPage/>}/>
             <Route path="/cv" element={<CVPage/>}/>
             <Route path="*" element={<NotFoundPage/>}/>
-          </Routes>
+            </Routes>
+          </Suspense>
         </PageTransition>
         <Footer />
       </SiteProvider>
