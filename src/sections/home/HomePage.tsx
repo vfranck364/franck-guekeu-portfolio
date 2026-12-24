@@ -18,6 +18,44 @@ export function HomePage() {
     const select = <T extends Element>(selector: string, scope: ParentNode = element) =>
       Array.from(scope.querySelectorAll<T>(selector));
 
+    // Each landing-page chapter owns a pinned scroll interval. Its content
+    // completes the entrance choreography, holds long enough to be read, then
+    // exits before ScrollTrigger releases the pin and advances to the next scene.
+    const installPinnedScenes = (mobile: boolean) => {
+      const scenes = select<HTMLElement>('.cinematic-scene');
+      scenes.forEach((scene, index) => {
+        const children = Array.from(scene.children).filter((child) =>
+          !child.classList.contains('hero-grid') && !child.classList.contains('hero-glow'),
+        );
+        const base = mobile ? 1.25 : 1.65;
+        const contentAllowance = mobile ? 0.22 : 0.12;
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: scene,
+            start: 'top top',
+            end: () => '+=' + Math.max(window.innerHeight * base, scene.scrollHeight * contentAllowance),
+            pin: true,
+            pinSpacing: true,
+            scrub: mobile ? 0.55 : 0.8,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            refreshPriority: 1,
+            id: 'portfolio-scene-' + index,
+          },
+        });
+        if (children.length) {
+          timeline.to(children, {
+            yPercent: mobile ? -5 : -8,
+            scale: mobile ? 0.99 : 0.975,
+            opacity: 0,
+            stagger: { each: 0.025, from: 'end' },
+            ease: 'none',
+            duration: 0.22,
+          }, 0.78);
+        }
+      });
+    };
+
     const animateHeroEntrance = (mobile: boolean) => {
       const hero = element.querySelector<HTMLElement>('.hero-stage');
       if (!hero) return;
@@ -125,6 +163,7 @@ export function HomePage() {
     };
 
     const makeDesktopStory = () => {
+      installPinnedScenes(false);
       const entrance = animateHeroEntrance(false);
       if (!entrance) return;
       const { hero, titleLines, orb, portrait, intro } = entrance;
@@ -273,6 +312,7 @@ export function HomePage() {
     };
 
     const makeMobileStory = () => {
+      installPinnedScenes(true);
       const entrance = animateHeroEntrance(true);
       if (!entrance) return;
       const sections = [
