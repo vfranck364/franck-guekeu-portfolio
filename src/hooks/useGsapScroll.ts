@@ -21,7 +21,7 @@ export function useGsapScroll<T extends HTMLElement>(
     if (!root) return;
 
     const media = gsap.matchMedia();
-    media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+    media.add('(prefers-reduced-motion: no-preference)', () => {
       let customCleanup: void | (() => void);
       let disposed = false;
       let refreshFrame = 0;
