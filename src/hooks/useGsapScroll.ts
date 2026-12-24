@@ -7,9 +7,9 @@ gsap.registerPlugin(ScrollTrigger);
 type Setup<T extends HTMLElement> = (root: T) => void | (() => void);
 
 /**
- * Runs scroll animation setup only on large screens and only when the user
- * has not requested reduced motion. GSAP's matchMedia handles live changes
- * to viewport size and motion preference, and reverts all styles/triggers.
+ * Motion stays enabled on every viewport. The page decides which choreography
+ * is appropriate for desktop or touch screens; this hook only handles lifecycle,
+ * reduced-motion preferences, GSAP cleanup and post-font scroll measurements.
  */
 export function useGsapScroll<T extends HTMLElement>(
   ref: RefObject<T | null>,
@@ -20,20 +20,22 @@ export function useGsapScroll<T extends HTMLElement>(
     const root = ref.current;
     if (!root) return;
 
-    const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    const preferences = gsap.matchMedia();
+    preferences.add('(prefers-reduced-motion: no-preference)', () => {
       let customCleanup: void | (() => void);
-      let disposed = false;
       let refreshFrame = 0;
+      let disposed = false;
+
       const context = gsap.context(() => {
         customCleanup = setup(root);
       }, root);
 
       const refresh = () => {
-        if (!disposed) {
-          cancelAnimationFrame(refreshFrame);
-          refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
-        }
+        if (disposed) return;
+        cancelAnimationFrame(refreshFrame);
+        refreshFrame = requestAnimationFrame(() => {
+          if (!disposed) ScrollTrigger.refresh();
+        });
       };
 
       refresh();
@@ -47,7 +49,7 @@ export function useGsapScroll<T extends HTMLElement>(
       };
     });
 
-    return () => media.revert();
+    return () => preferences.revert();
     // The caller controls the lifecycle through the supplied dependencies.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, dependencies);
