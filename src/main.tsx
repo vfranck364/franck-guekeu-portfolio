@@ -4,6 +4,7 @@ import App from './App';
 import './styles/global.css';
 import './styles/components.css';
 import './styles/pages.css';
+import './styles/responsive-fixes.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode><App/></React.StrictMode>,
