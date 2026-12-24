@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowRight, ArrowUpRight, Braces, Cpu, Layers3, Workflow } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
 import { featuredProjects } from '../../data/projects';
@@ -10,118 +9,39 @@ import { ProjectCard } from '../../components/ProjectCard';
 import { SectionHeading } from '../../components/SectionHeading';
 import { TechStamp } from '../../components/ProjectVisual';
 
-gsap.registerPlugin(ScrollTrigger);
 
 export function HomePage() {
   const { t, locale } = useSite();
   const root = useRef<HTMLElement>(null);
   useGsapScroll(root, (element) => {
-    const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      const isMobile = window.matchMedia('(max-width: 759px)').matches;
-      const duration = (factor = 1.28) => Math.round(window.innerHeight * factor);
-      const makeScene = (selector: string, factor = 1.28) => {
-        const scene = element.querySelector<HTMLElement>(selector);
-        if (!scene) return null;
-        const timeline = gsap.timeline({
+    const animated = element.querySelectorAll<HTMLElement>(
+      '.manifesto-title, .manifesto-copy, .focus-item, .works-section .section-heading, .project-card, .expertise-row, .journey-item, .home-contact .eyebrow, .home-contact h2, .home-contact-bottom',
+    );
+
+    animated.forEach((node, index) => {
+      gsap.fromTo(
+        node,
+        { y: 14 },
+        {
+          y: 0,
+          duration: 0.62,
+          delay: (index % 4) * 0.025,
+          ease: 'power3.out',
           scrollTrigger: {
-            trigger: scene, start: 'top top', end: () => `+=${duration(isMobile ? Math.max(.82, factor * .78) : factor)}`,
-            scrub: true, pin: scene, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true, fastScrollEnd: false,
+            trigger: node,
+            start: 'top 91%',
+            once: true,
+            invalidateOnRefresh: true,
           },
-        });
-        return { scene, timeline };
-      };
-
-      // 01 — Hero: the opening title and orbit become the first cinematic transition.
-      const hero = makeScene('.hero-stage', 1.22);
-      if (hero) {
-        const title = hero.scene.querySelector('.hero-title');
-        const orb = hero.scene.querySelector('.hero-orb-wrap');
-        const note = hero.scene.querySelector('.hero-bottom');
-        const kicker = hero.scene.querySelector('.hero-kicker');
-        if (title) hero.timeline.to(title, { yPercent: -34, scale: .76, xPercent: -5, opacity: .16, duration: 1.18, ease: 'none' }, 0);
-        if (orb) hero.timeline.to(orb, { scale: 1.34, xPercent: 17, yPercent: 12, rotate: 28, opacity: .48, duration: 1.18, ease: 'none' }, 0);
-        if (note) hero.timeline.to(note, { opacity: 0, y: 28, duration: 1.18, ease: 'none' }, 0);
-        if (kicker) hero.timeline.to(kicker, { opacity: 0, y: -28, duration: 1.18, ease: 'none' }, 0);
-      }
-
-      // 02 — Approach: a multi-layer reveal, not a one-shot entrance.
-      const approach = makeScene('.manifesto-section', 1.18);
-      if (approach) {
-        const orbit = approach.scene.querySelector('.manifesto-orbit');
-        const leftLabel = approach.scene.querySelector('.manifesto-left .eyebrow');
-        const title = approach.scene.querySelector('.manifesto-title');
-        const copy = approach.scene.querySelector('.manifesto-copy');
-        const rows = approach.scene.querySelectorAll('.focus-item');
-        if (leftLabel) approach.timeline.fromTo(leftLabel, { x: -90, opacity: 0 }, { x: 0, opacity: 1, duration: .92, ease: 'none' }, 0);
-        if (orbit) approach.timeline.fromTo(orbit, { x: -180, y: 90, scale: .55, rotate: -75, opacity: 0 }, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, duration: 1.06, ease: 'none' }, .04);
-        if (title) approach.timeline.fromTo(title, { x: 150, y: 36, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 1.08, ease: 'none' }, .1);
-        if (copy) approach.timeline.fromTo(copy, { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: 1.0, ease: 'none' }, .28);
-        if (rows.length) approach.timeline.fromTo(rows, { x: 210, rotateY: 18, opacity: 0 }, { x: 0, rotateY: 0, opacity: 1, duration: 1.08, stagger: .13, ease: 'none' }, .4);
-      }
-
-      // 03 — Selected work: vertical scroll drives a horizontal product filmstrip.
-      const works = makeScene('.works-section', 1.55);
-      if (works) {
-        const heading = works.scene.querySelector('.section-heading');
-        const rail = works.scene.querySelector<HTMLElement>('.project-grid--home');
-        const cards = works.scene.querySelectorAll('.project-grid--home .project-card');
-        const progress = works.scene.querySelector<HTMLElement>('.works-progress span');
-        if (heading) works.timeline.fromTo(heading, { y: 64, opacity: 0 }, { y: 0, opacity: 1, duration: .86, ease: 'none' }, 0);
-        if (cards.length) works.timeline.fromTo(cards, { y: 90, x: (index) => index % 2 ? 54 : -54, scale: .9, opacity: 0 }, { y: 0, x: 0, scale: 1, opacity: 1, duration: 1.0, stagger: .1, ease: 'none' }, .08);
-        if (rail) {
-          const distance = () => Math.max(0, rail.scrollWidth - (rail.parentElement?.clientWidth || window.innerWidth) + 24);
-          works.timeline.to(rail, { x: () => -distance(), duration: 1.14, ease: 'none' }, .36);
-          if (progress) works.timeline.fromTo(progress, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: 1.14, ease: 'none' }, .36);
-        }
-      }
-
-      // 04 — Expertise: rows arrive from alternating sides and settle into a system map.
-      const expertise = makeScene('.expertise-section', 1.28);
-      if (expertise) {
-        const heading = expertise.scene.querySelector('.section-heading');
-        const rows = expertise.scene.querySelectorAll('.expertise-row');
-        if (heading) expertise.timeline.fromTo(heading, { x: -150, opacity: 0 }, { x: 0, opacity: 1, duration: .92, ease: 'none' }, 0);
-        if (rows.length) expertise.timeline.fromTo(rows, { x: (index) => index % 2 ? 150 : -150, y: 34, opacity: 0, rotate: (index) => index % 2 ? 2 : -2 }, { x: 0, y: 0, opacity: 1, rotate: 0, duration: 1.02, stagger: .16, ease: 'none' }, .12);
-        expertise.timeline.fromTo(expertise.scene.querySelectorAll('.expertise-icon'), { rotate: -65, scale: .5 }, { rotate: 0, scale: 1, duration: .92, stagger: .15, ease: 'none' }, .16);
-      }
-
-      // 05 — Journey: a timeline travelling laterally through the screen.
-      const journey = makeScene('.journey-section', 1.28);
-      if (journey) {
-        const intro = journey.scene.querySelector('.journey-intro');
-        const items = journey.scene.querySelectorAll('.journey-item');
-        if (intro) journey.timeline.fromTo(intro, { x: -145, opacity: 0, rotateY: -12 }, { x: 0, opacity: 1, rotateY: 0, duration: 1.05, ease: 'none' }, 0);
-        if (items.length) journey.timeline.fromTo(items, { x: (index) => index % 2 ? 175 : -175, y: 70, opacity: 0, scale: .88 }, { x: 0, y: 0, opacity: 1, scale: 1, duration: 1.08, stagger: .2, ease: 'none' }, .14);
-      }
-
-      // 06 — Closing scene: the CTA and orbital artwork converge before the page releases.
-      const closing = makeScene('.home-contact', 1.16);
-      if (closing) {
-        const eyebrow = closing.scene.querySelector('.eyebrow');
-        const title = closing.scene.querySelector('h2');
-        const bottom = closing.scene.querySelector('.home-contact-bottom');
-        const art = closing.scene.querySelector('.contact-grid-art');
-        if (eyebrow) closing.timeline.fromTo(eyebrow, { x: -110, opacity: 0 }, { x: 0, opacity: 1, duration: 1.0, ease: 'none' }, 0);
-        if (title) closing.timeline.fromTo(title, { x: -180, y: 52, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 1.08, ease: 'none' }, .08);
-        if (bottom) closing.timeline.fromTo(bottom, { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: 1.0, ease: 'none' }, .36);
-        if (art) closing.timeline.fromTo(art, { x: 220, scale: .48, rotate: -65, opacity: 0 }, { x: 0, scale: 1, rotate: 0, opacity: 1, duration: 1.08, ease: 'none' }, .12);
-      }
-      let refreshFrame = 0;
-      let disposed = false;
-      const fontsReady = document.fonts?.ready ?? Promise.resolve();
-      Promise.resolve(fontsReady).then(() => {
-        if (!disposed) refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
-      });
-      return () => { disposed = true; cancelAnimationFrame(refreshFrame); };
+        },
+      );
     });
-    return () => media.revert();
   }, []);
 
   return (
     <main id="main-content" ref={root} className="home-page">
       <section className="hero-stage cinematic-scene" id="top" data-scene="hero">
-        <div className="hero-grid" />
+        <div className="hero-grid" /><div className="hero-portrait-backdrop" aria-hidden="true"><img src="/images/profile/franck.webp" alt="" fetchPriority="high" /></div>
         <div className="hero-glow hero-glow--one"/><div className="hero-glow hero-glow--two"/>
         <div className="hero-orb-wrap"><div className="hero-orb"><div className="orb-ring orb-ring--one"/><div className="orb-ring orb-ring--two"/><div className="orb-ring orb-ring--three"/><div className="orb-core"><img src="/images/profile/franck.webp" alt="Portrait de Franck GUEKEU"/><span className="sr-only">FG</span></div><div className="orb-point orb-point--one"/><div className="orb-point orb-point--two"/></div><span className="orb-label orb-label--top">IDEAS / CODE / IMPACT</span><span className="orb-label orb-label--bottom">AI · SOFTWARE · SYSTEMS</span></div>
         <div className="hero-content container">
