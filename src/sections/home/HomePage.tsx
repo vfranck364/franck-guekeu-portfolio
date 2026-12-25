@@ -22,27 +22,23 @@ export function HomePage() {
     // completes the entrance choreography, holds long enough to be read, then
     // exits before ScrollTrigger releases the pin and advances to the next scene.
     const installPinnedScenes = (mobile: boolean) => {
-      // Long editorial sections must remain in normal document flow on touch
-      // layouts. Only the compact hero is pinned there; desktop keeps its
-      // chapter-style pinned choreography.
+      // Desktop remains a pinned cinematic story. On touch layouts, long
+      // editorial chapters stay in normal flow; only the hero is pinned here.
       const scenes = select<HTMLElement>('.cinematic-scene').filter((scene) =>
         !mobile || scene.dataset.scene === 'hero',
       );
-
       scenes.forEach((scene, index) => {
+        const progress = scene.querySelector<HTMLElement>('.scene-progress span');
         const children = Array.from(scene.children).filter((child) =>
           !child.classList.contains('hero-grid')
           && !child.classList.contains('hero-glow')
           && !child.classList.contains('scene-progress'),
         );
-        const progress = scene.querySelector<HTMLElement>('.scene-progress span');
-        const base = mobile ? 1.35 : 1.65;
-        const contentAllowance = mobile ? 0.1 : 0.12;
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: scene,
             start: 'top top',
-            end: () => '+=' + Math.max(window.innerHeight * base, scene.scrollHeight * contentAllowance),
+            end: () => '+=' + Math.max(window.innerHeight * (mobile ? 1.25 : 1.65), scene.scrollHeight * 0.12),
             pin: true,
             pinSpacing: true,
             scrub: mobile ? 0.45 : 0.8,
@@ -52,19 +48,12 @@ export function HomePage() {
             id: 'portfolio-scene-' + (scene.dataset.scene || index),
           },
         });
-
-        if (progress) {
-          timeline.fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 1.08, ease: 'none' }, 0);
-        }
-
-        if (children.length) {
+        if (progress) timeline.fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'none' }, 0);
+        if (!mobile && children.length) {
           timeline.to(children, {
-            yPercent: mobile ? -4 : -8,
-            scale: mobile ? 0.99 : 0.975,
-            opacity: 0,
+            yPercent: -8, scale: 0.975, opacity: 0,
             stagger: { each: 0.018, from: 'end' },
-            ease: 'none',
-            duration: 0.17,
+            ease: 'none', duration: 0.16,
           }, 0.86);
         }
       });
@@ -330,120 +319,101 @@ export function HomePage() {
       const entrance = animateHeroEntrance(smallScreen);
       if (!entrance) return;
 
-      // The remaining chapters scroll naturally. Each content block owns its
-      // own reveal trigger, so long sections never animate all their content
-      // at once or fade it before it has been read.
-      const flowScenes = select<HTMLElement>('.cinematic-scene:not(.hero-stage)');
-      flowScenes.forEach((scene) => {
-        const progress = scene.querySelector<HTMLElement>('.scene-progress span');
-        if (progress) {
-          gsap.fromTo(
-            progress,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: scene,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.3,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        }
-      });
-
-      const reveal = (target: HTMLElement, index = 0, direction: 'up' | 'alternate' = 'up') => {
-        const distance = smallScreen ? 22 : 28;
-        const horizontal = direction === 'alternate' ? (index % 2 ? 13 : -13) : 0;
-        gsap.fromTo(
-          target,
+      const reveal = (target: HTMLElement, index = 0) => {
+        gsap.fromTo(target,
+          { y: 25, x: index % 2 ? 12 : -12, scale: 0.986, opacity: 0.28 },
           {
-            y: distance,
-            x: horizontal,
-            scale: 0.986,
-            opacity: 0.28,
-          },
-          {
-            y: 0,
-            x: 0,
-            scale: 1,
-            opacity: 1,
-            duration: smallScreen ? 0.62 : 0.72,
-            ease: 'power3.out',
-            overwrite: 'auto',
+            y: 0, x: 0, scale: 1, opacity: 1,
+            duration: smallScreen ? 0.58 : 0.68,
+            ease: 'power3.out', overwrite: 'auto',
             scrollTrigger: {
-              trigger: target,
-              start: 'top 88%',
-              end: 'top 64%',
-              toggleActions: 'play none none reverse',
-              invalidateOnRefresh: true,
+              trigger: target, start: 'top 88%', end: 'top 66%',
+              toggleActions: 'play none none reverse', invalidateOnRefresh: true,
             },
           },
         );
       };
-
-      const revealGroup = (
-        scene: HTMLElement | null,
-        selector: string,
-        direction: 'up' | 'alternate' = 'up',
-      ) => {
-        if (!scene) return;
-        select<HTMLElement>(selector, scene).forEach((target, index) => reveal(target, index, direction));
-      };
+      const revealAll = (selector: string, scope: ParentNode) =>
+        select<HTMLElement>(selector, scope).forEach((target, index) => reveal(target, index));
 
       const manifesto = element.querySelector<HTMLElement>('.manifesto-section');
-      revealGroup(manifesto, '.manifesto-left > .eyebrow, .manifesto-orbit, .manifesto-title, .manifesto-copy');
-      revealGroup(manifesto, '.focus-item', 'alternate');
+      if (manifesto) revealAll('.manifesto-left > .eyebrow, .manifesto-orbit, .manifesto-title, .manifesto-copy, .focus-item', manifesto);
 
       const works = element.querySelector<HTMLElement>('.works-section');
-      revealGroup(works, '.section-heading > *, .project-card', 'alternate');
-      revealGroup(works, '.section-footer-link');
+      if (works) {
+        const heading = works.querySelector<HTMLElement>('.section-heading');
+        if (heading) reveal(heading);
+        const rail = works.querySelector<HTMLElement>('.works-rail-viewport');
+        const track = works.querySelector<HTMLElement>('.project-grid--home');
+        const cards = track ? select<HTMLElement>('.project-card', track) : [];
+
+        if (rail && track && cards.length && smallScreen) {
+          // A single pinned horizontal gallery. The end distance is based on
+          // the real track width so the final card is completely readable.
+          const getDistance = () => Math.max(0, track.scrollWidth - rail.clientWidth);
+          const horizontalTween = gsap.to(track, {
+            x: () => -getDistance(),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: works,
+              start: 'top top',
+              end: () => '+=' + Math.max(rail.clientWidth, getDistance()),
+              pin: true,
+              pinSpacing: true,
+              scrub: 0.55,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+          cards.forEach((card, index) => {
+            gsap.fromTo(card,
+              { opacity: 0.9, scale: 0.965, rotateY: index % 2 ? 4 : -4 },
+              {
+                opacity: 1, scale: 1, rotateY: 0, ease: 'none',
+                scrollTrigger: {
+                  trigger: card, containerAnimation: horizontalTween,
+                  start: 'left 92%', end: 'center center', scrub: 0.25,
+                },
+              },
+            );
+          });
+          const progress = works.querySelector<HTMLElement>('.scene-progress span');
+          if (progress) {
+            gsap.fromTo(progress, { scaleX: 0 }, {
+              scaleX: 1, ease: 'none',
+              scrollTrigger: {
+                trigger: works, start: 'top top',
+                end: () => '+=' + Math.max(rail.clientWidth, getDistance()),
+                scrub: 0.25, invalidateOnRefresh: true,
+              },
+            });
+          }
+        } else if (works) {
+          revealAll('.project-card, .section-footer-link', works);
+        }
+      }
 
       const expertise = element.querySelector<HTMLElement>('.expertise-section');
-      revealGroup(expertise, '.section-heading > *, .expertise-more');
-      revealGroup(expertise, '.expertise-row', 'alternate');
-
+      if (expertise) revealAll('.section-heading > *, .expertise-more, .expertise-row', expertise);
       const journey = element.querySelector<HTMLElement>('.journey-section');
-      revealGroup(journey, '.section-heading > *, .journey-intro > .text-link');
-      revealGroup(journey, '.journey-item', 'alternate');
-
+      if (journey) revealAll('.section-heading > *, .journey-intro > .text-link, .journey-item', journey);
       const closing = element.querySelector<HTMLElement>('.home-contact');
-      revealGroup(closing, '.eyebrow, h2, .home-contact-bottom, .contact-grid-art');
+      if (closing) revealAll('.eyebrow, h2, .home-contact-bottom, .contact-grid-art', closing);
 
-      const hero = entrance.hero;
-      const orb = entrance.orb;
-      const portrait = entrance.portrait;
-      const intro = entrance.intro;
+      const hero = entrance.hero, orb = entrance.orb, portrait = entrance.portrait, intro = entrance.intro;
       if (hero) {
         gsap.timeline({
-          scrollTrigger: {
-            trigger: hero,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.5,
-            invalidateOnRefresh: true,
-          },
+          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.5, invalidateOnRefresh: true },
         })
           .to(orb, { yPercent: 12, scale: 1.08, rotate: 10, opacity: 0.16, ease: 'none' }, 0)
           .to(portrait, { yPercent: 9, scale: 1.08, ease: 'none' }, 0)
           .to(intro, { y: -18, opacity: 0.5, ease: 'none' }, 0);
       }
-
-      // One low-amplitude ambient movement on touch screens; no pointer-driven
-      // tilt or continuous blur filters are used on compact devices.
-      if (orb && smallScreen) {
-        gsap.to(orb, { y: -5, duration: 6, ease: 'sine.inOut', repeat: -1, yoyo: true });
-      }
-
+      if (orb && smallScreen) gsap.to(orb, { y: -5, duration: 6, ease: 'sine.inOut', repeat: -1, yoyo: true });
       return undefined;
     };
-
     media.add('(min-width: 1024px)', makeDesktopStory);
-    media.add('(min-width: 761px) and (max-width: 1023px)', () => makeResponsiveStory(false));
-    media.add('(max-width: 760px)', () => makeResponsiveStory(true));
+    media.add('(max-width: 1023px)', () => makeResponsiveStory(window.matchMedia('(max-width: 760px)').matches));
 
     return () => media.revert();
   }, []);
