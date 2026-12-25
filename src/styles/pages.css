@@ -50,6 +50,20 @@
 .manifesto-orbit::before, .manifesto-orbit::after { position: absolute; inset: 14%; border: 1px solid var(--line); border-radius: 50%; content: ''; }
 .manifesto-orbit::after { inset: -9%; border-style: dashed; opacity: .5; }
 .manifesto-orbit span { color: var(--text); font: 600 47px var(--display); letter-spacing: -.1em; }
+.manifesto-orbit > img {
+  position: absolute;
+  z-index: 1;
+  inset: 15%;
+  width: 70%;
+  height: 70%;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 35%;
+  box-shadow: 0 16px 48px rgba(0,0,0,.34), 0 0 28px var(--accent-soft);
+}
+.manifesto-orbit::before, .manifesto-orbit::after { z-index: 2; pointer-events: none; }
+.manifesto-orbit i, .manifesto-orbit b, .manifesto-orbit small { z-index: 3; pointer-events: none; }
 .manifesto-orbit i { position: absolute; top: 17%; right: 11%; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 20px var(--accent); }
 .manifesto-orbit b { position: absolute; bottom: 21%; left: 5%; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); }
 .manifesto-orbit small { position: absolute; bottom: -28px; color: var(--text-faint); font: 8px var(--mono); letter-spacing: .15em; }
