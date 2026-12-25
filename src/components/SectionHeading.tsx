@@ -1,6 +1,6 @@
 import { Reveal } from './Reveal';
 
-export function SectionHeading({ eyebrow, title, text, light = false }: { eyebrow: string; title: string; text?: string; light?: boolean }) {
+export function SectionHeading({ eyebrow, title, text, light = false, reveal = true }: { eyebrow: string; title: string; text?: string; light?: boolean; reveal?: boolean }) {
   return (
     <div className={`section-heading ${light ? 'section-heading--light' : ''}`}>
       <Reveal><p className="eyebrow"><span className="eyebrow-dot" />{eyebrow}</p></Reveal>
