@@ -22,8 +22,8 @@ export function HomePage() {
     // completes the entrance choreography, holds long enough to be read, then
     // exits before ScrollTrigger releases the pin and advances to the next scene.
     const installPinnedScenes = (mobile: boolean) => {
-      // Keep editorial chapters in natural flow. Only the hero and the
-      // desktop projects showcase need a pinned scroll interval.
+      // Editorial chapters stay in normal flow. Only the hero and desktop
+      // projects rail use a pinned scroll interval.
       const scenes = select<HTMLElement>('.cinematic-scene').filter((scene) =>
         scene.dataset.scene === 'hero' || (!mobile && scene.dataset.scene === 'works'),
       );
@@ -40,7 +40,6 @@ export function HomePage() {
           if (rail && track && cards.length) {
             const travel = () => Math.max(0, track.scrollWidth - rail.clientWidth);
             const duration = () => Math.max(window.innerHeight * 0.9, travel());
-
             const gallery = gsap.to(track, {
               x: () => -travel(),
               ease: 'none',
@@ -61,10 +60,7 @@ export function HomePage() {
               gsap.fromTo(card,
                 { scale: 0.975, rotateY: cardIndex % 2 ? 3 : -3, opacity: 0.86 },
                 {
-                  scale: 1,
-                  rotateY: 0,
-                  opacity: 1,
-                  ease: 'none',
+                  scale: 1, rotateY: 0, opacity: 1, ease: 'none',
                   scrollTrigger: {
                     trigger: card,
                     containerAnimation: gallery,
@@ -94,9 +90,6 @@ export function HomePage() {
               );
             });
           }
-
-          // Do not fall through to the hero scene animation when the rail
-          // cannot be measured (for example, while a font is still loading).
           return;
         }
 
@@ -105,7 +98,6 @@ export function HomePage() {
           && !child.classList.contains('hero-glow')
           && !child.classList.contains('scene-progress'),
         );
-
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: scene,
@@ -125,14 +117,12 @@ export function HomePage() {
         });
 
         if (progress) {
-          timeline.fromTo(
-            progress,
+          timeline.fromTo(progress,
             { scaleX: 0 },
             { scaleX: 1, duration: 1, ease: 'none' },
             0,
           );
         }
-
         if (!mobile && children.length) {
           timeline.to(children, {
             yPercent: -8,
