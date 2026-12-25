@@ -50,6 +50,20 @@
 .manifesto-orbit::before, .manifesto-orbit::after { position: absolute; inset: 14%; border: 1px solid var(--line); border-radius: 50%; content: ''; }
 .manifesto-orbit::after { inset: -9%; border-style: dashed; opacity: .5; }
 .manifesto-orbit span { color: var(--text); font: 600 47px var(--display); letter-spacing: -.1em; }
+.manifesto-orbit > img {
+  position: absolute;
+  z-index: 1;
+  inset: 15%;
+  width: 70%;
+  height: 70%;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 35%;
+  box-shadow: 0 16px 48px rgba(0,0,0,.34), 0 0 28px var(--accent-soft);
+}
+.manifesto-orbit::before, .manifesto-orbit::after { z-index: 2; pointer-events: none; }
+.manifesto-orbit i, .manifesto-orbit b, .manifesto-orbit small { z-index: 3; pointer-events: none; }
 .manifesto-orbit i { position: absolute; top: 17%; right: 11%; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 20px var(--accent); }
 .manifesto-orbit b { position: absolute; bottom: 21%; left: 5%; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); }
 .manifesto-orbit small { position: absolute; bottom: -28px; color: var(--text-faint); font: 8px var(--mono); letter-spacing: .15em; }
@@ -344,8 +358,32 @@
   .manifesto-right { padding-top: 5px; }
   .works-section .section-heading { display: block; }
   .works-section .section-lead { margin-top: 20px; }
-  .cinematic-scene:not(.hero-stage) { min-height: 100svh; padding-block: 80px 30px; }
+  /* Mobile scenes use their natural content height. Only the projects gallery is pinned. */
+  .cinematic-scene:not(.hero-stage) { min-height: 0; padding-block: 76px 52px; overflow: visible; }
   .cinematic-scene:not(.hero-stage) > .container { width: min(100% - 40px,600px); }
+  .works-section > .container { min-height: 0; }
+  .works-section .section-heading { margin-bottom: 24px; }
+  .works-section .section-title { margin-top: 14px; }
+  .works-section .section-lead { margin-top: 16px; }
+  .works-section .works-rail-viewport { overflow: hidden; width: calc(100vw - 40px); }
+  .works-section .project-grid--home { display: flex !important; width: max-content !important; grid-template-columns: none; gap: 16px; padding: 8px 0 18px; }
+  .works-section .project-grid--home .project-card { width: calc(100vw - 64px) !important; min-width: calc(100vw - 64px); flex: 0 0 calc(100vw - 64px); }
+  .works-section .project-card-visual { aspect-ratio: 1.45 / 1; }
+  .works-section .works-progress { display: block !important; margin-top: 10px; }
+  .works-section .section-footer-link { margin-top: 22px; }
+  /* Override older mobile presets that forced projects into a vertical stack. */
+  .cinematic-scene:not(.hero-stage) { min-height: 0; padding-block: 76px 52px; overflow: visible; }
+  .works-section > .container { min-height: 0; }
+  .works-section .project-grid--home { display: flex !important; width: max-content !important; grid-template-columns: none !important; gap: 16px; }
+  .works-section .project-grid--home .project-card {
+    width: calc(100vw - 64px) !important;
+    min-width: calc(100vw - 64px);
+    flex: 0 0 calc(100vw - 64px);
+    transform: none !important;
+  }
+  .works-section .works-rail-viewport { width: calc(100vw - 40px); overflow: hidden; touch-action: pan-y; }
+  .works-section .works-progress { display: block !important; }
+
   .manifesto-grid { grid-template-columns: 1fr; gap: 28px; }
   .manifesto-left { display: grid; min-height: 0; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
   .manifesto-orbit { width: 126px; height: 126px; margin: 0; }
@@ -355,12 +393,20 @@
   .manifesto-copy { margin: 16px 0 20px; font-size: 12px; }
   .focus-item { min-height: 43px; }
   .focus-item strong { font-size: 11px; }
-  .project-grid--home { gap: 14px; }
-  .project-grid--home .project-card { width: 78vw; flex-basis: 78vw; }
-  .works-section > .container { min-height: calc(100svh - 110px); }
-  .works-section .section-heading { margin-bottom: 14px; }
-  .works-section .section-title { margin-top: 12px; }
+  /* The homepage showcase is a GSAP-controlled horizontal rail on phones. */
+  .project-grid--home { gap: 16px !important; width: max-content !important; display: flex !important; }
+  .works-section .project-grid--home .project-card {
+    width: calc(100vw - 64px) !important;
+    min-width: calc(100vw - 64px);
+    flex: 0 0 calc(100vw - 64px);
+    transform: none !important;
+  }
+  .works-section > .container { min-height: 0 !important; }
+  .works-section .section-heading { margin-bottom: 24px; }
+  .works-section .section-title { margin-top: 14px; }
   .works-section .section-lead { font-size: 12px; line-height: 1.6; }
+  .works-section .works-rail-viewport { overflow: hidden !important; width: calc(100vw - 40px); touch-action: pan-y; }
+  .works-section .works-progress { display: block !important; }
   .home-ticker { margin-top: 14px; }
   .expertise-home-grid, .journey-grid { grid-template-columns: 1fr; gap: 26px; }
   .expertise-section .expertise-row { padding: 13px 0; }
@@ -497,3 +543,11 @@
 :root[data-theme='light'] .project-visual { color: #edf5f4; } /* Product mockups remain intentionally dark for accurate UI contrast. */
 :root[data-theme='light'] .button-primary { color: #fff; }
 :root[data-theme='light'] .button-primary:hover { color: #fff; background: #583596; }
+
+
+/* Tablet chapter layout also follows content height rather than viewport locking. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .cinematic-scene:not(.hero-stage) { min-height: 0; padding-block: 82px 66px; overflow: visible; }
+  .cinematic-scene:not(.hero-stage) > .container { width: min(100% - 56px, 900px); }
+  .works-section > .container { min-height: 0; }
+}

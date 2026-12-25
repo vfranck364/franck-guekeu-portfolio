@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://franckai.vercel.app/sitemap.xml

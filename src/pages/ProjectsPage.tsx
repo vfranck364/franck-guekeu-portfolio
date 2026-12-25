@@ -22,7 +22,8 @@ export function ProjectsPage() {
         <div className="page-hero-bottom"><span>08 / PROJECTS & COLLABORATIONS</span><span>SCROLL TO EXPLORE ↓</span></div>
       </section>
       <section className="container projects-directory">
-        <div className="filter-bar"><span className="filter-label"><Filter size={14}/>{locale === 'fr' ? 'FILTRER' : 'FILTER'}</span><div className="filter-options">{filters.map((item) => <button key={item.key} className={filter === item.key ? 'filter-chip active' : 'filter-chip'} onClick={() => setFilter(item.key)}>{item.label}<span>{item.key === 'all' ? projects.length : projects.filter((project) => project.category === item.key).length}</span></button>)}</div></div>
+        <div className="filter-bar"><span className="filter-label"><Filter size={14}/>{locale === 'fr' ? 'FILTRER' : 'FILTER'}</span><div className="filter-options" role="group" aria-label={locale === 'fr' ? 'Filtrer les projets' : 'Filter projects'}>{filters.map((item) => <button type="button" key={item.key} aria-pressed={filter === item.key} className={filter === item.key ? 'filter-chip active' : 'filter-chip'} onClick={() => setFilter(item.key)}>{item.label}<span>{item.key === 'all' ? projects.length : projects.filter((project) => project.category === item.key).length}</span></button>)}</div></div>
+        <p className="projects-result-count" role="status" aria-live="polite">{visible.length} {visible.length === 1 ? (locale === 'fr' ? 'projet affiché' : 'project shown') : (locale === 'fr' ? 'projets affichés' : 'projects shown')}</p>
         {visible.length ? <div className="project-grid project-grid--directory">{visible.map((project, index) => <ProjectCard project={project} index={index} key={project.slug}/>)}</div> : <div className="empty-state">{t.common.noResults}</div>}
         <Reveal><div className="projects-note"><span>✳</span><p>{t.projects.note}</p></div></Reveal>
       </section>
