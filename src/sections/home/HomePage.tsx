@@ -96,6 +96,7 @@ export function HomePage() {
             });
           }
           return;
+        }
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: scene,
