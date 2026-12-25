@@ -25,7 +25,7 @@ export function HomePage() {
       // Desktop remains a pinned cinematic story. On touch layouts, long
       // editorial chapters stay in normal flow; only the hero is pinned here.
       const scenes = select<HTMLElement>('.cinematic-scene').filter((scene) =>
-        mobile ? scene.dataset.scene === 'hero' : scene.dataset.scene !== 'works',
+        mobile ? scene.dataset.scene === 'hero' : true,
       );
       scenes.forEach((scene, index) => {
         const progress = scene.querySelector<HTMLElement>('.scene-progress span');
@@ -34,6 +34,68 @@ export function HomePage() {
           && !child.classList.contains('hero-glow')
           && !child.classList.contains('scene-progress'),
         );
+
+        // On desktop, the projects scene owns one dedicated pin and a
+        // measured horizontal track. It is created in DOM order with the
+        // surrounding pinned scenes so ScrollTrigger calculates offsets safely.
+        if (!mobile && scene.dataset.scene === 'works') {
+          const rail = scene.querySelector<HTMLElement>('.works-rail-viewport');
+          const track = scene.querySelector<HTMLElement>('.project-grid--home');
+          const cards = track ? select<HTMLElement>('.project-card', track) : [];
+          const galleryProgress = scene.querySelector<HTMLElement>('.works-progress span');
+          const travel = () => rail && track ? Math.max(0, track.scrollWidth - rail.clientWidth) : 0;
+          const duration = () => Math.max(window.innerHeight * 0.9, travel());
+
+          if (rail && track && cards.length) {
+            const gallery = gsap.to(track, {
+              x: () => -travel(),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: scene,
+                start: 'top top',
+                end: () => '+=' + duration(),
+                pin: true,
+                pinSpacing: true,
+                scrub: 0.8,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+                onRefreshInit: () => gsap.set(track, { x: 0 }),
+              },
+            });
+
+            cards.forEach((card, cardIndex) => {
+              gsap.fromTo(card,
+                { scale: 0.975, rotateY: cardIndex % 2 ? 3 : -3, opacity: 0.86 },
+                {
+                  scale: 1, rotateY: 0, opacity: 1, ease: 'none',
+                  scrollTrigger: {
+                    trigger: card,
+                    containerAnimation: gallery,
+                    start: 'left 94%',
+                    end: 'center 52%',
+                    scrub: 0.3,
+                  },
+                },
+              );
+            });
+
+            [progress, galleryProgress].forEach((bar) => {
+              if (!bar) return;
+              gsap.fromTo(bar, { scaleX: 0, transformOrigin: 'left center' }, {
+                scaleX: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: scene,
+                  start: 'top top',
+                  end: () => '+=' + duration(),
+                  scrub: 0.35,
+                  invalidateOnRefresh: true,
+                },
+              });
+            });
+          }
+          return;
+        }
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: scene,
@@ -202,11 +264,6 @@ export function HomePage() {
       const works = element.querySelector<HTMLElement>('.works-section');
       if (works) {
         const heading = works.querySelector<HTMLElement>('.section-heading');
-        const rail = works.querySelector<HTMLElement>('.works-rail-viewport');
-        const track = works.querySelector<HTMLElement>('.project-grid--home');
-        const cards = track ? select<HTMLElement>('.project-card', track) : [];
-        const progress = works.querySelector<HTMLElement>('.works-progress span');
-
         if (heading) {
           gsap.fromTo(heading,
             { y: 48, opacity: 0.35, filter: 'blur(4px)' },
@@ -221,56 +278,6 @@ export function HomePage() {
               },
             },
           );
-        }
-
-        if (rail && track && cards.length) {
-          const travel = () => Math.max(0, track.scrollWidth - rail.clientWidth);
-          const duration = () => Math.max(window.innerHeight * 0.9, travel());
-          const gallery = gsap.to(track, {
-            x: () => -travel(),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: works,
-              start: 'top top',
-              end: () => '+=' + duration(),
-              pin: true,
-              pinSpacing: true,
-              scrub: 0.8,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onRefreshInit: () => gsap.set(track, { x: 0 }),
-            },
-          });
-
-          cards.forEach((card, index) => {
-            gsap.fromTo(card,
-              { scale: 0.975, rotateY: index % 2 ? 3 : -3, opacity: 0.86 },
-              {
-                scale: 1, rotateY: 0, opacity: 1, ease: 'none',
-                scrollTrigger: {
-                  trigger: card,
-                  containerAnimation: gallery,
-                  start: 'left 94%',
-                  end: 'center 52%',
-                  scrub: 0.3,
-                },
-              },
-            );
-          });
-
-          if (progress) {
-            gsap.fromTo(progress, { scaleX: 0, transformOrigin: 'left center' }, {
-              scaleX: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: works,
-                start: 'top top',
-                end: () => '+=' + duration(),
-                scrub: 0.35,
-                invalidateOnRefresh: true,
-              },
-            });
-          }
         }
       }
 
