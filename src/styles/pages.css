@@ -379,12 +379,20 @@
   .manifesto-copy { margin: 16px 0 20px; font-size: 12px; }
   .focus-item { min-height: 43px; }
   .focus-item strong { font-size: 11px; }
-  .project-grid--home { gap: 14px; }
-  .project-grid--home .project-card { width: 78vw; flex-basis: 78vw; }
-  .works-section > .container { min-height: calc(100svh - 110px); }
-  .works-section .section-heading { margin-bottom: 14px; }
-  .works-section .section-title { margin-top: 12px; }
+  /* The homepage showcase is a GSAP-controlled horizontal rail on phones. */
+  .project-grid--home { gap: 16px !important; width: max-content !important; display: flex !important; }
+  .works-section .project-grid--home .project-card {
+    width: calc(100vw - 64px) !important;
+    min-width: calc(100vw - 64px);
+    flex: 0 0 calc(100vw - 64px);
+    transform: none !important;
+  }
+  .works-section > .container { min-height: 0 !important; }
+  .works-section .section-heading { margin-bottom: 24px; }
+  .works-section .section-title { margin-top: 14px; }
   .works-section .section-lead { font-size: 12px; line-height: 1.6; }
+  .works-section .works-rail-viewport { overflow: hidden !important; width: calc(100vw - 40px); touch-action: pan-y; }
+  .works-section .works-progress { display: block !important; }
   .home-ticker { margin-top: 14px; }
   .expertise-home-grid, .journey-grid { grid-template-columns: 1fr; gap: 26px; }
   .expertise-section .expertise-row { padding: 13px 0; }
