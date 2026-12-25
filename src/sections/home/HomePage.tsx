@@ -466,7 +466,7 @@ export function HomePage() {
         <div className="container journey-grid"><div className="journey-intro"><SectionHeading reveal={false} eyebrow={t.home.journeyLabel} title={t.home.journeyTitle} text={t.home.journeyText}/><Link to="/about" className="text-link">{t.nav.about}<ArrowUpRight size={17}/></Link></div><div className="journey-timeline">{t.home.journeySteps.map((step) => <article className="journey-item" key={step.year}><span className="journey-dot"/><span className="journey-year">{step.year}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></article>)}</div></div>
       </section>
 
-      <section className="home-contact section-pad cinematic-scene" data-scene="contact">><div className="scene-progress" aria-hidden="true"><span /></div><div className="container home-contact-inner"><div className="contact-grid-art"><span/><span/><span/></div><p className="eyebrow"><span className="eyebrow-dot"/>{t.home.contactLabel}</p><h2>{t.home.contactTitle}</h2><div className="home-contact-bottom"><p>{t.home.contactText}</p><Link to="/contact" className="round-cta"><span>{t.home.contactCta}</span><ArrowUpRight size={23}/></Link></div></div></section>
+      <section className="home-contact section-pad cinematic-scene" data-scene="contact"><div className="scene-progress" aria-hidden="true"><span /></div><div className="container home-contact-inner"><div className="contact-grid-art"><span/><span/><span/></div><p className="eyebrow"><span className="eyebrow-dot"/>{t.home.contactLabel}</p><h2>{t.home.contactTitle}</h2><div className="home-contact-bottom"><p>{t.home.contactText}</p><Link to="/contact" className="round-cta"><span>{t.home.contactCta}</span><ArrowUpRight size={23}/></Link></div></div></section>
     </main>
   );
 }
