@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ArrowDown, ArrowRight, ArrowUpRight, Braces, Cpu, Layers3, Workflow } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
-import { featuredProjects } from '../../data/projects';
+import { projects } from '../../data/projects';
 import { useGsapScroll } from '../../hooks/useGsapScroll';
 import { ProjectCard } from '../../components/ProjectCard';
 import { SectionHeading } from '../../components/SectionHeading';
@@ -25,7 +25,7 @@ export function HomePage() {
       // Desktop remains a pinned cinematic story. On touch layouts, long
       // editorial chapters stay in normal flow; only the hero is pinned here.
       const scenes = select<HTMLElement>('.cinematic-scene').filter((scene) =>
-        !mobile || scene.dataset.scene === 'hero',
+        mobile ? scene.dataset.scene === 'hero' : scene.dataset.scene !== 'works',
       );
       scenes.forEach((scene, index) => {
         const progress = scene.querySelector<HTMLElement>('.scene-progress span');
@@ -201,24 +201,77 @@ export function HomePage() {
 
       const works = element.querySelector<HTMLElement>('.works-section');
       if (works) {
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: works, start: 'top 82%', end: 'bottom 18%', scrub: 0.75, invalidateOnRefresh: true },
-        });
-        const cards = select<HTMLElement>('.project-grid--home .project-card', works);
-        tl.fromTo(select('.section-heading', works), { y: 58, opacity: 0.28, filter: 'blur(4px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', ease: 'none', duration: 0.86 }, 0)
-          .fromTo(cards, {
-            y: 92,
-            x: (index) => index % 2 ? 42 : -42,
-            rotateY: (index) => index % 2 ? 9 : -9,
-            scale: 0.88,
-            opacity: 0.32,
-            transformPerspective: 1000,
-          }, {
-            y: 0, x: 0, rotateY: 0, scale: 1, opacity: 1,
-            stagger: 0.13, ease: 'none', duration: 1.06,
-          }, 0.12);
+        const heading = works.querySelector<HTMLElement>('.section-heading');
+        const rail = works.querySelector<HTMLElement>('.works-rail-viewport');
+        const track = works.querySelector<HTMLElement>('.project-grid--home');
+        const cards = track ? select<HTMLElement>('.project-card', track) : [];
         const progress = works.querySelector<HTMLElement>('.works-progress span');
-        if (progress) tl.fromTo(progress, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, ease: 'none', duration: 0.9 }, 0.28);
+
+        if (heading) {
+          gsap.fromTo(heading,
+            { y: 48, opacity: 0.35, filter: 'blur(4px)' },
+            {
+              y: 0, opacity: 1, filter: 'blur(0px)', ease: 'none',
+              scrollTrigger: {
+                trigger: works,
+                start: 'top 82%',
+                end: 'top top',
+                scrub: 0.7,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+
+        if (rail && track && cards.length) {
+          const travel = () => Math.max(0, track.scrollWidth - rail.clientWidth);
+          const duration = () => Math.max(window.innerHeight * 0.9, travel());
+          const gallery = gsap.to(track, {
+            x: () => -travel(),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: works,
+              start: 'top top',
+              end: () => '+=' + duration(),
+              pin: true,
+              pinSpacing: true,
+              scrub: 0.8,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+              onRefreshInit: () => gsap.set(track, { x: 0 }),
+            },
+          });
+
+          cards.forEach((card, index) => {
+            gsap.fromTo(card,
+              { scale: 0.975, rotateY: index % 2 ? 3 : -3, opacity: 0.86 },
+              {
+                scale: 1, rotateY: 0, opacity: 1, ease: 'none',
+                scrollTrigger: {
+                  trigger: card,
+                  containerAnimation: gallery,
+                  start: 'left 94%',
+                  end: 'center 52%',
+                  scrub: 0.3,
+                },
+              },
+            );
+          });
+
+          if (progress) {
+            gsap.fromTo(progress, { scaleX: 0, transformOrigin: 'left center' }, {
+              scaleX: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: works,
+                start: 'top top',
+                end: () => '+=' + duration(),
+                scrub: 0.35,
+                invalidateOnRefresh: true,
+              },
+            });
+          }
+        }
       }
 
       const expertise = element.querySelector<HTMLElement>('.expertise-section');
@@ -437,7 +490,7 @@ export function HomePage() {
       <section className="manifesto-section section-pad cinematic-scene" data-scene="approach">
         <div className="scene-progress" aria-hidden="true"><span /></div>
         <div className="container manifesto-grid">
-          <div className="manifesto-left"><p className="eyebrow"><span className="eyebrow-dot"/>{t.home.manifestoLabel}</p><div className="manifesto-orbit" data-parallax><span>FG</span><i/><b/><small>BUILD WITH INTENTION</small></div></div>
+          <div className="manifesto-left"><p className="eyebrow"><span className="eyebrow-dot"/>{t.home.manifestoLabel}</p><div className="manifesto-orbit" data-parallax><span>FG</span><img src="/images/profile/franck.webp" alt="Portrait de Franck GUEKEU" loading="lazy" decoding="async"/><i/><b/><small>BUILD WITH INTENTION</small></div></div>
           <div className="manifesto-right"><h2 className="manifesto-title">{t.home.manifestoTitle}</h2><p className="manifesto-copy">{t.home.manifestoText}</p><div className="focus-list">{t.home.focus.map((item, index) => <div className="focus-item" key={item}><span>0{index + 1}</span><strong>{item}</strong><ArrowUpRight size={16}/></div>)}</div></div>
         </div>
       </section>
@@ -445,7 +498,7 @@ export function HomePage() {
       <section className="works-section section-pad cinematic-scene" data-scene="works">
         <div className="scene-progress" aria-hidden="true"><span /></div>
         <div className="container"><SectionHeading reveal={false} eyebrow={t.home.worksLabel} title={t.home.worksTitle} text={t.home.worksText}/>
-          <div className="works-rail-viewport"><div className="project-grid project-grid--home">{featuredProjects.slice(0, 4).map((project, index) => <ProjectCard project={project} index={index} key={project.slug}/>)}</div></div>
+          <div className="works-rail-viewport"><div className="project-grid project-grid--home">{projects.map((project, index) => <ProjectCard project={project} index={index} key={project.slug}/>)}</div></div>
           <div className="works-progress"><span/></div><div className="section-footer-link"><Link to="/projects" className="text-link">{t.common.allProjects}<ArrowUpRight size={17}/></Link><span className="mono-note">08 PROJECTS / AND COUNTING</span></div>
         </div>
       </section>
