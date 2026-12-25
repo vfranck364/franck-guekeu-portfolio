@@ -344,8 +344,19 @@
   .manifesto-right { padding-top: 5px; }
   .works-section .section-heading { display: block; }
   .works-section .section-lead { margin-top: 20px; }
-  .cinematic-scene:not(.hero-stage) { min-height: 100svh; padding-block: 80px 30px; }
+  /* Mobile scenes use their natural content height. Only the projects gallery is pinned. */
+  .cinematic-scene:not(.hero-stage) { min-height: 0; padding-block: 76px 52px; overflow: visible; }
   .cinematic-scene:not(.hero-stage) > .container { width: min(100% - 40px,600px); }
+  .works-section > .container { min-height: 0; }
+  .works-section .section-heading { margin-bottom: 24px; }
+  .works-section .section-title { margin-top: 14px; }
+  .works-section .section-lead { margin-top: 16px; }
+  .works-section .works-rail-viewport { overflow: hidden; width: calc(100vw - 40px); }
+  .works-section .project-grid--home { display: flex !important; width: max-content !important; grid-template-columns: none; gap: 16px; padding: 8px 0 18px; }
+  .works-section .project-grid--home .project-card { width: calc(100vw - 64px) !important; min-width: calc(100vw - 64px); flex: 0 0 calc(100vw - 64px); }
+  .works-section .project-card-visual { aspect-ratio: 1.45 / 1; }
+  .works-section .works-progress { display: block !important; margin-top: 10px; }
+  .works-section .section-footer-link { margin-top: 22px; }
   .manifesto-grid { grid-template-columns: 1fr; gap: 28px; }
   .manifesto-left { display: grid; min-height: 0; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
   .manifesto-orbit { width: 126px; height: 126px; margin: 0; }
@@ -497,3 +508,11 @@
 :root[data-theme='light'] .project-visual { color: #edf5f4; } /* Product mockups remain intentionally dark for accurate UI contrast. */
 :root[data-theme='light'] .button-primary { color: #fff; }
 :root[data-theme='light'] .button-primary:hover { color: #fff; background: #583596; }
+
+
+/* Tablet chapter layout also follows content height rather than viewport locking. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .cinematic-scene:not(.hero-stage) { min-height: 0; padding-block: 82px 66px; overflow: visible; }
+  .cinematic-scene:not(.hero-stage) > .container { width: min(100% - 56px, 900px); }
+  .works-section > .container { min-height: 0; }
+}
