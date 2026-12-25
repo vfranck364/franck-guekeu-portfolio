@@ -412,3 +412,14 @@ html, body { max-width: 100%; overflow-x: clip; }
   .works-section .project-card-arrow { opacity: 1; transform: none; }
   .works-section .works-progress { display: block !important; margin-top: 10px; }
 }
+
+@media (max-width: 760px) {
+  .works-section > .container { min-height: 0 !important; }
+  .works-section .project-grid--home { display: flex !important; width: max-content !important; grid-template-columns: none !important; }
+  .works-section .project-grid--home .project-card {
+    width: calc(100vw - 64px) !important;
+    min-width: calc(100vw - 64px);
+    flex: 0 0 calc(100vw - 64px);
+  }
+  .works-section .works-rail-viewport { overflow: hidden !important; }
+}
