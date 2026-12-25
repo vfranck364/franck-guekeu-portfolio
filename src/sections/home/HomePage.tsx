@@ -22,10 +22,11 @@ export function HomePage() {
     // completes the entrance choreography, holds long enough to be read, then
     // exits before ScrollTrigger releases the pin and advances to the next scene.
     const installPinnedScenes = (mobile: boolean) => {
-      // Desktop remains a pinned cinematic story. On touch layouts, long
-      // editorial chapters stay in normal flow; only the hero is pinned here.
+      // Keep long editorial chapters in natural document flow on every
+      // viewport. Only the hero and the project gallery are pinned; pinning
+      // every chapter produced cumulative spacer heights and scroll drift.
       const scenes = select<HTMLElement>('.cinematic-scene').filter((scene) =>
-        mobile ? scene.dataset.scene === 'hero' : true,
+        scene.dataset.scene === 'hero' || (!mobile && scene.dataset.scene === 'works'),
       );
       scenes.forEach((scene, index) => {
         const progress = scene.querySelector<HTMLElement>('.scene-progress span');
@@ -100,7 +101,7 @@ export function HomePage() {
           scrollTrigger: {
             trigger: scene,
             start: 'top top',
-            end: () => '+=' + Math.max(window.innerHeight * (mobile ? 1.25 : 1.65), scene.scrollHeight * 0.12),
+            end: () => '+=' + Math.max(window.innerHeight * (mobile ? 1.15 : 1.3), scene.scrollHeight * 0.1),
             pin: true,
             pinSpacing: true,
             scrub: mobile ? 0.45 : 0.8,
@@ -249,38 +250,6 @@ export function HomePage() {
         .to(portrait, { yPercent: 11, scale: 1.1, ease: 'none' }, 0)
         .to(intro, { y: -28, opacity: 0.32, ease: 'none' }, 0);
 
-      const manifesto = element.querySelector<HTMLElement>('.manifesto-section');
-      if (manifesto) {
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: manifesto, start: 'top 82%', end: 'bottom 22%', scrub: 0.75, invalidateOnRefresh: true },
-        });
-        tl.fromTo(select('.manifesto-left .eyebrow', manifesto), { x: -100, opacity: 0.3 }, { x: 0, opacity: 1, ease: 'none', duration: 0.85 }, 0)
-          .fromTo(select('.manifesto-orbit', manifesto), { x: -155, y: 62, scale: 0.72, rotate: -48, opacity: 0.35 }, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, ease: 'none', duration: 1.05 }, 0.08)
-          .fromTo(select('.manifesto-title', manifesto), { x: 130, y: 36, opacity: 0.3, filter: 'blur(5px)' }, { x: 0, y: 0, opacity: 1, filter: 'blur(0px)', ease: 'none', duration: 1.05 }, 0.1)
-          .fromTo(select('.manifesto-copy', manifesto), { x: 90, y: 22, opacity: 0.3 }, { x: 0, y: 0, opacity: 1, ease: 'none', duration: 0.92 }, 0.26)
-          .fromTo(select('.focus-item', manifesto), { x: 120, rotateY: 12, opacity: 0.35 }, { x: 0, rotateY: 0, opacity: 1, stagger: 0.12, ease: 'none', duration: 1 }, 0.34);
-      }
-
-      const works = element.querySelector<HTMLElement>('.works-section');
-      if (works) {
-        const heading = works.querySelector<HTMLElement>('.section-heading');
-        if (heading) {
-          gsap.fromTo(heading,
-            { y: 48, opacity: 0.35, filter: 'blur(4px)' },
-            {
-              y: 0, opacity: 1, filter: 'blur(0px)', ease: 'none',
-              scrollTrigger: {
-                trigger: works,
-                start: 'top 82%',
-                end: 'top top',
-                scrub: 0.7,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        }
-      }
-
       const expertise = element.querySelector<HTMLElement>('.expertise-section');
       if (expertise) {
         const tl = gsap.timeline({
@@ -325,6 +294,33 @@ export function HomePage() {
           .fromTo(select('.home-contact-bottom', closing), { x: 110, y: 24, opacity: 0.32 }, { x: 0, y: 0, opacity: 1, ease: 'none', duration: 0.94 }, 0.34)
           .fromTo(select('.contact-grid-art', closing), { x: 160, scale: 0.62, rotate: -40, opacity: 0.2 }, { x: 0, scale: 1, rotate: 0, opacity: 1, ease: 'none', duration: 1.02 }, 0.12);
       }
+
+      // Reveal editorial content while the sections remain in normal document flow.
+      const revealInFlow = (target: HTMLElement, index = 0) => {
+        gsap.fromTo(target,
+          { y: 24, x: index % 2 ? 12 : -12, opacity: 0.25 },
+          {
+            y: 0, x: 0, opacity: 1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: target,
+              start: 'top 88%',
+              end: 'top 64%',
+              toggleActions: 'play none none reverse',
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      };
+      const revealFlowGroup = (selector: string, scope: ParentNode) =>
+        select<HTMLElement>(selector, scope).forEach((target, index) => revealInFlow(target, index));
+
+      const expertise = element.querySelector<HTMLElement>('.expertise-section');
+      if (expertise) revealFlowGroup('.section-heading > *, .expertise-more, .expertise-row', expertise);
+      const journey = element.querySelector<HTMLElement>('.journey-section');
+      if (journey) revealFlowGroup('.section-heading > *, .journey-intro > .text-link, .journey-item', journey);
+      const closing = element.querySelector<HTMLElement>('.home-contact');
+      if (closing) revealFlowGroup('.eyebrow, h2, .home-contact-bottom, .contact-grid-art', closing);
 
       // Pointer depth: a gentle parallax follows the cursor without affecting scroll.
       const pointerTarget = hero.querySelector<HTMLElement>('.hero-orb-wrap');
