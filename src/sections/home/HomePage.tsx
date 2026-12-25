@@ -22,32 +22,25 @@ export function HomePage() {
     // completes the entrance choreography, holds long enough to be read, then
     // exits before ScrollTrigger releases the pin and advances to the next scene.
     const installPinnedScenes = (mobile: boolean) => {
-      // Keep long editorial chapters in natural document flow on every
-      // viewport. Only the hero and the project gallery are pinned; pinning
-      // every chapter produced cumulative spacer heights and scroll drift.
+      // Keep editorial chapters in natural flow. Only the hero and the
+      // desktop projects showcase need a pinned scroll interval.
       const scenes = select<HTMLElement>('.cinematic-scene').filter((scene) =>
         scene.dataset.scene === 'hero' || (!mobile && scene.dataset.scene === 'works'),
       );
+
       scenes.forEach((scene, index) => {
         const progress = scene.querySelector<HTMLElement>('.scene-progress span');
-        const children = Array.from(scene.children).filter((child) =>
-          !child.classList.contains('hero-grid')
-          && !child.classList.contains('hero-glow')
-          && !child.classList.contains('scene-progress'),
-        );
 
-        // On desktop, the projects scene owns one dedicated pin and a
-        // measured horizontal track. It is created in DOM order with the
-        // surrounding pinned scenes so ScrollTrigger calculates offsets safely.
         if (!mobile && scene.dataset.scene === 'works') {
           const rail = scene.querySelector<HTMLElement>('.works-rail-viewport');
           const track = scene.querySelector<HTMLElement>('.project-grid--home');
           const cards = track ? select<HTMLElement>('.project-card', track) : [];
           const galleryProgress = scene.querySelector<HTMLElement>('.works-progress span');
-          const travel = () => rail && track ? Math.max(0, track.scrollWidth - rail.clientWidth) : 0;
-          const duration = () => Math.max(window.innerHeight * 0.9, travel());
 
           if (rail && track && cards.length) {
+            const travel = () => Math.max(0, track.scrollWidth - rail.clientWidth);
+            const duration = () => Math.max(window.innerHeight * 0.9, travel());
+
             const gallery = gsap.to(track, {
               x: () => -travel(),
               ease: 'none',
@@ -68,7 +61,10 @@ export function HomePage() {
               gsap.fromTo(card,
                 { scale: 0.975, rotateY: cardIndex % 2 ? 3 : -3, opacity: 0.86 },
                 {
-                  scale: 1, rotateY: 0, opacity: 1, ease: 'none',
+                  scale: 1,
+                  rotateY: 0,
+                  opacity: 1,
+                  ease: 'none',
                   scrollTrigger: {
                     trigger: card,
                     containerAnimation: gallery,
@@ -82,26 +78,42 @@ export function HomePage() {
 
             [progress, galleryProgress].forEach((bar) => {
               if (!bar) return;
-              gsap.fromTo(bar, { scaleX: 0, transformOrigin: 'left center' }, {
-                scaleX: 1,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: scene,
-                  start: 'top top',
-                  end: () => '+=' + duration(),
-                  scrub: 0.35,
-                  invalidateOnRefresh: true,
+              gsap.fromTo(bar,
+                { scaleX: 0, transformOrigin: 'left center' },
+                {
+                  scaleX: 1,
+                  ease: 'none',
+                  scrollTrigger: {
+                    trigger: scene,
+                    start: 'top top',
+                    end: () => '+=' + duration(),
+                    scrub: 0.35,
+                    invalidateOnRefresh: true,
+                  },
                 },
-              });
+              );
             });
           }
+
+          // Do not fall through to the hero scene animation when the rail
+          // cannot be measured (for example, while a font is still loading).
           return;
         }
+
+        const children = Array.from(scene.children).filter((child) =>
+          !child.classList.contains('hero-grid')
+          && !child.classList.contains('hero-glow')
+          && !child.classList.contains('scene-progress'),
+        );
+
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: scene,
             start: 'top top',
-            end: () => '+=' + Math.max(window.innerHeight * (mobile ? 1.15 : 1.3), scene.scrollHeight * 0.1),
+            end: () => '+=' + Math.max(
+              window.innerHeight * (mobile ? 1.15 : 1.3),
+              scene.scrollHeight * 0.1,
+            ),
             pin: true,
             pinSpacing: true,
             scrub: mobile ? 0.45 : 0.8,
@@ -111,12 +123,24 @@ export function HomePage() {
             id: 'portfolio-scene-' + (scene.dataset.scene || index),
           },
         });
-        if (progress) timeline.fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'none' }, 0);
+
+        if (progress) {
+          timeline.fromTo(
+            progress,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 1, ease: 'none' },
+            0,
+          );
+        }
+
         if (!mobile && children.length) {
           timeline.to(children, {
-            yPercent: -8, scale: 0.975, opacity: 0,
+            yPercent: -8,
+            scale: 0.975,
+            opacity: 0,
             stagger: { each: 0.018, from: 'end' },
-            ease: 'none', duration: 0.16,
+            ease: 'none',
+            duration: 0.16,
           }, 0.86);
         }
       });
