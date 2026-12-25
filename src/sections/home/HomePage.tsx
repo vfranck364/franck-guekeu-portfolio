@@ -342,37 +342,37 @@ export function HomePage() {
       const works = element.querySelector<HTMLElement>('.works-section');
       if (works) {
         const heading = works.querySelector<HTMLElement>('.section-heading');
-        if (heading) reveal(heading);
         const rail = works.querySelector<HTMLElement>('.works-rail-viewport');
         const track = works.querySelector<HTMLElement>('.project-grid--home');
         const cards = track ? select<HTMLElement>('.project-card', track) : [];
+        const horizontalGallery = window.matchMedia('(max-width: 760px)').matches;
 
-        if (rail && track && cards.length && smallScreen) {
-          // A single pinned horizontal gallery. The end distance is based on
-          // the real track width so the final card is completely readable.
-          const getDistance = () => Math.max(0, track.scrollWidth - rail.clientWidth);
-          const horizontalTween = gsap.to(track, {
-            x: () => -getDistance(),
+        if (heading) reveal(heading);
+        if (rail && track && cards.length && horizontalGallery) {
+          const travel = () => Math.max(0, track.scrollWidth - rail.clientWidth);
+          const gallery = gsap.to(track, {
+            x: () => -travel(),
             ease: 'none',
             scrollTrigger: {
               trigger: works,
               start: 'top top',
-              end: () => '+=' + Math.max(rail.clientWidth, getDistance()),
+              end: () => '+=' + Math.max(rail.clientWidth, travel()),
               pin: true,
               pinSpacing: true,
               scrub: 0.55,
               anticipatePin: 1,
               invalidateOnRefresh: true,
+              onRefreshInit: () => gsap.set(track, { x: 0 }),
             },
           });
           cards.forEach((card, index) => {
             gsap.fromTo(card,
-              { opacity: 0.9, scale: 0.965, rotateY: index % 2 ? 4 : -4 },
+              { scale: 0.97, rotateY: index % 2 ? 3 : -3, opacity: 0.9 },
               {
-                opacity: 1, scale: 1, rotateY: 0, ease: 'none',
+                scale: 1, rotateY: 0, opacity: 1, ease: 'none',
                 scrollTrigger: {
-                  trigger: card, containerAnimation: horizontalTween,
-                  start: 'left 92%', end: 'center center', scrub: 0.25,
+                  trigger: card, containerAnimation: gallery,
+                  start: 'left 92%', end: 'center 52%', scrub: 0.25,
                 },
               },
             );
@@ -383,16 +383,15 @@ export function HomePage() {
               scaleX: 1, ease: 'none',
               scrollTrigger: {
                 trigger: works, start: 'top top',
-                end: () => '+=' + Math.max(rail.clientWidth, getDistance()),
+                end: () => '+=' + Math.max(rail.clientWidth, travel()),
                 scrub: 0.25, invalidateOnRefresh: true,
               },
             });
           }
-        } else if (works) {
+        } else {
           revealAll('.project-card, .section-footer-link', works);
         }
       }
-
       const expertise = element.querySelector<HTMLElement>('.expertise-section');
       if (expertise) revealAll('.section-heading > *, .expertise-more, .expertise-row', expertise);
       const journey = element.querySelector<HTMLElement>('.journey-section');
