@@ -423,3 +423,23 @@ html, body { max-width: 100%; overflow-x: clip; }
   }
   .works-section .works-rail-viewport { overflow: hidden !important; }
 }
+
+/* Strict last-in-file override to prevent legacy column rules on the mobile showcase. */
+@media (max-width: 760px) {
+  .works-section > .container { min-height: 0 !important; }
+  .works-section .works-rail-viewport { overflow: hidden !important; width: calc(100vw - 40px) !important; }
+  .works-section .project-grid--home {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: max-content !important;
+    grid-template-columns: none !important;
+  }
+  .works-section .project-grid--home > .project-card {
+    display: block !important;
+    width: calc(100vw - 64px) !important;
+    min-width: calc(100vw - 64px) !important;
+    flex: 0 0 calc(100vw - 64px) !important;
+  }
+  .works-section .works-progress { display: block !important; }
+}
