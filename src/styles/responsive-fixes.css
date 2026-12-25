@@ -34,21 +34,47 @@ html, body { max-width: 100%; overflow-x: clip; }
 .hero-orb-wrap { z-index: 2; opacity: .78; }
 .hero-content, .hero-side-note, .hero-scroll, .hero-index { z-index: 3; }
 
-/* The home project rail is a real grid, not a virtual horizontal track. */
-.works-rail-viewport { width: 100%; overflow: visible; }
-.project-grid--home {
-  display: grid !important;
-  width: 100% !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 34px 24px;
-  margin: 0;
-  padding: 8px 0 18px;
-  transform: none !important;
-  will-change: auto;
+/* Desktop project showcase: a pinned, scroll-driven horizontal track. */
+@media (min-width: 1024px) {
+  .works-section .works-rail-viewport { width: 100%; overflow: hidden; }
+  .works-section .project-grid--home {
+    display: flex !important;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: max-content !important;
+    max-width: none;
+    grid-template-columns: none;
+    gap: clamp(18px, 2vw, 28px);
+    margin: 0;
+    padding: 8px 4px 20px;
+    will-change: transform;
+  }
+  .works-section .project-grid--home > .project-card {
+    display: block;
+    width: clamp(300px, 28vw, 360px);
+    min-width: clamp(300px, 28vw, 360px);
+    flex: 0 0 clamp(300px, 28vw, 360px);
+  }
+  .works-section .project-grid--home .project-card--offset { transform: none; }
+  .works-section .works-progress { display: block !important; }
 }
-.project-grid--home .project-card { width: auto !important; min-width: 0; flex: initial; }
-.project-grid--home .project-card--offset { transform: none; }
-.works-progress { display: none !important; }
+
+/* Tablets keep a balanced two-column layout; the horizontal pin is desktop-only. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .works-section .works-rail-viewport { width: 100%; overflow: visible; }
+  .works-section .project-grid--home {
+    display: grid !important;
+    width: 100% !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 22px;
+    margin: 0;
+    padding: 8px 0 18px;
+    will-change: auto;
+  }
+  .works-section .project-grid--home .project-card { width: auto !important; min-width: 0; flex: initial; }
+  .works-section .works-progress { display: none !important; }
+}
+
 .project-card-visual { isolation: isolate; }
 .project-card-arrow { opacity: 1; transform: none; }
 
